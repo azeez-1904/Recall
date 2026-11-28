@@ -69,8 +69,8 @@ function Counter({ to, dur = 1200 }) {
 function Vs({ no, yes }) {
   return (
     <div className="vs">
-      <div className="vs-row vs-no"><span className="vs-mk no">✕</span><span><span className="vs-lead">A plain audiobook</span> — {no}</span></div>
-      <div className="vs-row vs-yes"><span className="vs-mk yes">✓</span><span><span className="vs-lead">Recall</span> — {yes}</span></div>
+      <div className="vs-row vs-no"><span className="vs-lead">A plain audiobook:</span> {no}</div>
+      <div className="vs-row vs-yes"><span className="vs-lead">Recall:</span> {yes}</div>
     </div>
   );
 }
@@ -129,7 +129,7 @@ function RecallDemo() {
         ))}
       </div>
       <motion.div className="coach" animate={{ opacity: step >= 3 ? 1 : 0, y: step >= 3 ? 0 : 8 }} transition={{ duration: 0.4 }}>
-        Right — he ties human purpose to working as one body.
+        Exactly. He ties human purpose to working as one body.
       </motion.div>
       <Vs no="you listen once and forget" yes="a question after each part makes it stick" />
     </div>
@@ -246,7 +246,7 @@ export default function NeoLanding() {
           <motion.div className="colhead" {...fade}>
             <span className="kick">The library</span>
             <h2 className="disp">Eleven classics,<br />one shelf.</h2>
-            <p className="body">Stoics, Greeks, the Enlightenment and the Tao. Marcus Aurelius, Plato, Seneca, Mill, Nietzsche, Laozi and more — each read aloud, with the original text beside it.</p>
+            <p className="body">Stoics, Greeks, the Enlightenment and the Tao. Marcus Aurelius, Plato, Seneca, Mill, Nietzsche, Laozi and more, each read aloud with the original text beside it.</p>
             <div className="feat">
               <div className="feat-t">Meditations</div>
               <div className="feat-m">Marcus Aurelius · Stoicism · 12 parts · 4h 48m</div>
@@ -261,7 +261,7 @@ export default function NeoLanding() {
       </div></div></section>
 
       <section className="sec felt" id="unpack"><div className="wrap"><div className="split">
-        <Head kicker="Unpack" title={<>The hard lines<br />open up.</>} body="Old books are full of dense, knotted sentences. Tap any line and Recall rewrites it in plain English, right where you are reading — no notes, no second tab, no giving up." />
+        <Head kicker="Unpack" title={<>The hard lines<br />open up.</>} body="Old books are full of dense, knotted sentences. Tap any line and Recall rewrites it in plain English, right where you are reading. No notes, no second tab, no giving up." />
         <motion.div {...fade}><UnpackDemo /></motion.div>
       </div></div></section>
 
@@ -385,15 +385,12 @@ const CSS = `
 .nl .save .q{font-family:'Instrument Serif',serif;font-size:16px;color:var(--cream);line-height:1.4;}
 .nl .save .s{font-size:12px;color:rgba(255,237,215,.6);margin-top:3px;}
 .nl .vs{display:flex;flex-direction:column;gap:7px;margin-top:2px;padding-top:15px;border-top:1px solid rgba(255,237,215,.1);}
-.nl .vs-row{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;}
-.nl .vs-lead{font-weight:700;}
-.nl .vs-mk{flex:0 0 auto;font-weight:700;font-size:13px;margin-top:1px;}
-.nl .vs-no{color:rgba(255,237,215,.5);}
-.nl .vs-no .vs-lead{color:rgba(255,237,215,.7);}
-.nl .vs-mk.no{color:rgba(255,237,215,.4);}
+.nl .vs-row{font-size:14px;line-height:1.5;}
+.nl .vs-lead{font-weight:700;margin-right:2px;}
+.nl .vs-no{color:rgba(255,237,215,.55);}
+.nl .vs-no .vs-lead{color:rgba(255,237,215,.78);}
 .nl .vs-yes{color:var(--cream);}
 .nl .vs-yes .vs-lead{color:var(--gold);}
-.nl .vs-mk.yes{color:var(--gold);}
 .nl .closing{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,12vh,140px) 24px;overflow:hidden;background:radial-gradient(90% 80% at 50% 16%,#1b2512 0%,#111a0d 55%,#0c130a 100%);}
 .nl .closing-dunes{position:absolute;left:0;right:0;bottom:0;height:54%;z-index:1;}
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
