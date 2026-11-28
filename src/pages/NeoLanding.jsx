@@ -1,12 +1,13 @@
 // Recall — ORYZO-style landing (served at /new). Fully live and responsive:
-// a photoreal desk hero with animated type, then live story sections (real book
-// cascade, read-along, unpack, recall, notebook) and a closing CTA. No baked
-// page comps are used as backgrounds, so nothing overlaps. Verified with
-// Playwright at desktop, tablet and phone widths.
+// photoreal desk hero, the real 3D book carousel for the library, live story
+// sections, and a live cypress closing scene. No baked page comps are used as
+// backgrounds. Verified with Playwright at desktop, tablet and phone widths.
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import * as Dialog from '@radix-ui/react-dialog';
+import BookRowCanvas from '@/components/landing/hero/BookRowCanvas';
+import CypressDunes from '@/components/landing/story/CypressDunes';
 
 const NAV = [['The Library', '#library'], ['Read Along', '#readalong'], ['Unpack', '#unpack'], ['Recall', '#recall']];
 
@@ -23,20 +24,6 @@ function Mark({ size }) {
 
 const MEDIA = 'https://media.base44.com/images/public/6af76dfc7c404ff2c100c477';
 const HERO = `${MEDIA}/24f2b686e7a90bc4294e37a77aca7857_neo-hero-plate.jpg`;
-const CLOSING = `${MEDIA}/9bccc0593dc5a42f8a84489d9628c97b_neo-closing.jpg`;
-const COVERS = [
-  ['on-liberty', 'f8e77d12cae7b35e47e1f49e4a958764', -8],
-  ['tao-te-ching', '660739a507a648589e4a089a8f6d096a', -6],
-  ['beyond-good-and-evil', '5261ce76ee2eee5c7e8cefef7e7a8c8c', -4],
-  ['discourse', '27e2bd428de5e1a993c62cd020194217', -2],
-  ['the-republic', 'f710e758736d5b614660151ef8ed1fbe', 0],
-  ['symposium', '826e120810695c4269c464bb3d2dd882', 2],
-  ['moral-letters', '9b5d7bff6cb590a213b7bffb2da40598', 4],
-  ['enchiridion', '176059504f12ec28e889ca68610632f3', 6],
-  ['meditations', '8c1d7672e74775c44c72461f56021e44', 8],
-  ['apology', '6cacd44d9fff8ee73ac7a156e612fb57', 10],
-  ['utilitarianism', '20d3b3365b3199bf08648fc0c81b66c7', 12],
-].map(([slug, hash, r]) => ({ src: `${MEDIA}/${hash}_cover-${slug === 'moral-letters' ? 'moral-letters' : slug}.jpg`, r }));
 
 const fade = {
   initial: { opacity: 0, y: 26 },
@@ -44,6 +31,7 @@ const fade = {
   viewport: { once: true, margin: '-12%' },
   transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
 };
+const stagger = (i) => ({ ...fade, transition: { ...fade.transition, delay: 0.08 * i } });
 
 function Head({ n, kicker, title, body, align }) {
   return (
@@ -131,36 +119,36 @@ export default function NeoLanding() {
         <div className="tab">LISTEN FREE ◆</div>
       </section>
 
-      <section className="sec felt" id="library"><div className="wrap"><div className="lib-grid">
-        <motion.div className="colhead" {...fade}>
-          <span className="mono">02 / 06 &nbsp;·&nbsp; THE LIBRARY</span>
-          <h2 className="disp">Eleven classics,<br />one shelf.</h2>
-          <p className="body">Stoics, Greeks, the Enlightenment and the Tao. Every book is read aloud, with the original text beside it, and more arrive every week.</p>
-          <div className="feat">
-            <div className="k">Stoicism · Gentle</div>
-            <div className="t">Meditations</div>
-            <div className="m">Marcus Aurelius · 12 parts · 4h 48m</div>
-          </div>
-        </motion.div>
-        <motion.div className="fan" {...fade}>
-          <div className="fan-row">
-            {COVERS.map((c, i) => (
-              <img key={i} src={c.src} alt="" style={{ '--r': `${c.r}deg` }} loading="lazy" />
-            ))}
-          </div>
-        </motion.div>
-      </div></div></section>
+      {/* library — the real 3D book carousel behind the copy */}
+      <section className="carousel-sec" id="library">
+        <BookRowCanvas />
+        <div className="carousel-scrim" />
+        <div className="carousel-wrap">
+          <motion.div className="colhead" {...fade}>
+            <span className="mono">02 / 06 &nbsp;·&nbsp; THE LIBRARY</span>
+            <h2 className="disp">Eleven classics,<br />one shelf.</h2>
+            <p className="body">Stoics, Greeks, the Enlightenment and the Tao. Marcus Aurelius, Plato, Seneca, Mill, Nietzsche, Laozi and more — each read aloud, with the original text beside it.</p>
+            <div className="feat">
+              <div className="k">Stoicism · Gentle</div>
+              <div className="t">Meditations</div>
+              <div className="m">Marcus Aurelius · 12 parts · 4h 48m</div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       <section className="sec ink" id="readalong"><div className="wrap"><div className="split r">
         <Head n="03" kicker="READ ALONG" title={<>Not just an<br />audiobook.</>} align="r" body="The words light up as they are read. Follow every line, tap any sentence, and never lose your place in the page." />
         <motion.div className="demo" {...fade}>
-          <p className="page-line">For we are made for cooperation, <span className="hl">like feet, like hands, like eyelids,</span> like the rows of the upper and lower teeth.</p>
+          <p className="page-line">For we are made for cooperation,{' '}
+            <motion.span className="hl" initial={{ backgroundSize: '0% 100%' }} whileInView={{ backgroundSize: '100% 100%' }} viewport={{ once: true }} transition={{ duration: 1.1, delay: 0.25, ease: 'easeInOut' }}>like feet, like hands, like eyelids,</motion.span>{' '}
+            like the rows of the upper and lower teeth.</p>
         </motion.div>
       </div></div></section>
 
       <section className="sec felt" id="unpack"><div className="wrap"><div className="split">
         <Head n="04" kicker="UNPACK" title={<>Every line,<br />explained.</>} body="Stuck on a dense passage? Recall unpacks it in plain language, right where you are reading, so the hard parts finally open up." />
-        <motion.div className="demo" {...fade}>
+        <motion.div className="demo" initial={{ opacity: 0, y: 26, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-12%' }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
           <span className="pill">◆ In plain English</span>
           <p className="page-line" style={{ marginTop: 12, fontSize: 16 }}>He means the parts of a person are built to work together, the way your hands or eyelids do. Turning on each other breaks what we are for.</p>
         </motion.div>
@@ -171,25 +159,24 @@ export default function NeoLanding() {
         <motion.div className="demo" {...fade}>
           <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>What is Marcus's point about cooperation?</div>
           <div className="optrow">
-            <div className="opt">We should avoid other people</div>
-            <div className="opt on">We are built to work together</div>
-            <div className="opt">Virtue is private</div>
+            {['We should avoid other people', 'We are built to work together', 'Virtue is private'].map((t, i) => (
+              <motion.div key={i} className={`opt${i === 1 ? ' on' : ''}`} {...stagger(i)}>{t}</motion.div>
+            ))}
           </div>
-          <div className="note">Right. He ties human purpose to working as one body.</div>
+          <motion.div className="note" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.5, duration: 0.5 }}>Right. He ties human purpose to working as one body.</motion.div>
         </motion.div>
       </div></div></section>
 
       <section className="sec felt" id="notebook"><div className="wrap"><div className="split">
         <Head n="06" kicker="YOUR NOTEBOOK" title={<>Keep every<br />line you love.</>} body="Highlights and notes gather in one quiet notebook you can return to, share, or carry into the next book." />
         <motion.div style={{ maxWidth: 440 }} {...fade}>
-          <div className="save"><div className="q">"The happiness of your life depends upon the quality of your thoughts."</div><div className="s">Meditations · saved 2d ago</div></div>
-          <div className="save"><div className="q">"He who has a why to live can bear almost any how."</div><div className="s">Beyond Good and Evil · saved 5d ago</div></div>
+          <motion.div className="save" {...stagger(0)}><div className="q">“The happiness of your life depends upon the quality of your thoughts.”</div><div className="s">Meditations · saved 2d ago</div></motion.div>
+          <motion.div className="save" {...stagger(1)}><div className="q">“He who has a why to live can bear almost any how.”</div><div className="s">Beyond Good and Evil · saved 5d ago</div></motion.div>
         </motion.div>
       </div></div></section>
 
       <section className="closing">
-        <div className="closing-bg" style={{ backgroundImage: `url(${CLOSING})` }} />
-        <div className="closing-scrim" />
+        <CypressDunes className="closing-dunes" />
         <motion.div className="closing-in" {...fade}>
           <span className="mono">START TONIGHT</span>
           <h2 className="disp" style={{ fontSize: 'clamp(42px,8vw,104px)', lineHeight: 0.95 }}>Read something<br />that lasts.</h2>
@@ -200,7 +187,7 @@ export default function NeoLanding() {
 
       <footer className="footer">
         <div className="brand" style={{ fontSize: 18 }}>
-          <svg viewBox="0 0 256 256" width="22" height="22"><g transform="translate(14,0)"><path fill="#56702f" d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" /><path fill="#ffd75e" d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" /></g></svg>
+          <Mark size={22} />
           <span>Recall</span>
         </div>
         <span className="mono">PUBLIC-DOMAIN CLASSICS · READ ALOUD · FREE</span>
@@ -210,7 +197,7 @@ export default function NeoLanding() {
 }
 
 const CSS = `
-.nl{--cream:#ffedd7;--ink:#100904;--gold:#ffd75e;--green:#56702f;background:var(--ink);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;}
+.nl{--cream:#ffedd7;--ink:#100904;--gold:#ffd75e;--green:#56702f;--nb-yellow:255 215 94;background:var(--ink);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;}
 .nl *{box-sizing:border-box;}
 .nl .disp{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:125%;letter-spacing:-0.02em;line-height:0.98;margin:0;font-size:clamp(34px,5.5vw,74px);color:var(--cream);}
 .nl .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,237,215,0.6);}
@@ -231,7 +218,7 @@ const CSS = `
 .nl .burger span{display:block;height:2px;width:100%;background:var(--cream);border-radius:2px;}
 @media(max-width:860px){.nl .nav-links{display:none;}.nl .burger{display:flex;}}
 .menu-overlay{position:fixed;inset:0;background:rgba(10,6,3,.6);backdrop-filter:blur(2px);z-index:100;animation:nl-fade .2s ease;}
-.menu-panel{position:fixed;top:0;right:0;bottom:0;width:min(82vw,340px);z-index:101;background:#141b10;border-left:1px solid rgba(255,237,215,.12);padding:20px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;animation:nl-slide .26s cubic-bezier(.22,1,.36,1);font-family:'Archivo',sans-serif;color:var(--cream,#ffedd7);}
+.menu-panel{position:fixed;top:0;right:0;bottom:0;width:min(82vw,340px);z-index:101;background:#141b10;border-left:1px solid rgba(255,237,215,.12);padding:20px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;animation:nl-slide .26s cubic-bezier(.22,1,.36,1);font-family:'Archivo',sans-serif;color:#ffedd7;}
 .menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
 .menu-head .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffedd7;}
 .menu-head .dot{color:#ffd75e;margin-left:-3px;}
@@ -256,26 +243,22 @@ const CSS = `
 .nl .glass span{font-size:13px;color:rgba(255,237,215,0.66);}
 .nl .tab{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.3em;color:rgba(255,237,215,0.55);z-index:3;}
 @media(max-width:640px){.nl .tab,.nl .glass{display:none;}}
+.nl .carousel-sec{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 72% 18%,#243318 0%,#141c0e 60%,#0d130a 100%);display:flex;align-items:center;}
+.nl .carousel-scrim{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(13,19,10,0.94) 0%,rgba(13,19,10,0.62) 36%,rgba(13,19,10,0.05) 64%,rgba(13,19,10,0) 100%),linear-gradient(0deg,rgba(13,19,10,0.6) 0%,rgba(13,19,10,0) 30%);}
+.nl .carousel-wrap{position:relative;z-index:4;width:100%;max-width:1180px;margin:0 auto;padding:clamp(90px,13vh,150px) clamp(18px,5vw,64px);}
+.nl .carousel-wrap .colhead{max-width:520px;}
 .nl .sec{position:relative;min-height:100svh;display:flex;align-items:center;padding:clamp(80px,12vh,140px) clamp(18px,5vw,64px);}
 .nl .sec.felt{background:radial-gradient(120% 90% at 20% 10%,#33451f 0%,#1c2714 55%,#121a0e 100%);}
 .nl .sec.ink{background:radial-gradient(120% 90% at 80% 20%,#1c1510 0%,#140d07 60%,var(--ink) 100%);}
 .nl .wrap{width:100%;max-width:1180px;margin:0 auto;}
 .nl .colhead{display:flex;flex-direction:column;gap:14px;max-width:560px;}
-.nl .lib-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;}
-@media(max-width:900px){.nl .lib-grid{grid-template-columns:1fr;gap:34px;}}
-.nl .fan{display:flex;justify-content:center;padding:10px 0;}
-.nl .fan-row{display:flex;}
-.nl .fan img{width:118px;height:180px;object-fit:cover;border-radius:4px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7);margin-left:-54px;transform:rotate(var(--r));transition:transform .3s,margin .3s;border:1px solid rgba(0,0,0,.3);}
-.nl .fan img:first-child{margin-left:0;}
-.nl .fan img:hover{transform:translateY(-14px) rotate(0deg);}
-@media(max-width:560px){.nl .fan{overflow-x:auto;justify-content:flex-start;}.nl .fan img{width:96px;height:146px;margin-left:-40px;}}
-.nl .feat{margin-top:4px;background:rgba(16,9,4,0.5);border:1px solid rgba(255,237,215,0.14);border-radius:14px;padding:16px 18px;max-width:380px;}
+.nl .feat{margin-top:4px;background:rgba(16,9,4,0.58);backdrop-filter:blur(4px);border:1px solid rgba(255,237,215,0.14);border-radius:14px;padding:16px 18px;max-width:380px;}
 .nl .feat .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;}
 .nl .feat .t{font-family:'Instrument Serif',serif;font-size:26px;margin:4px 0 2px;}
 .nl .feat .m{font-size:13px;color:rgba(255,237,215,.7);}
 .nl .demo{background:rgba(16,9,4,0.46);border:1px solid rgba(255,237,215,0.14);border-radius:18px;padding:22px 24px;max-width:460px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);}
 .nl .demo .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.7;color:rgba(255,237,215,.9);}
-.nl .hl{background:rgba(255,215,94,.9);color:#231a06;border-radius:3px;padding:0 3px;}
+.nl .hl{background-image:linear-gradient(rgba(255,215,94,.9),rgba(255,215,94,.9));background-repeat:no-repeat;background-position:left center;color:#231a06;border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
 .nl .pill{display:inline-flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,94,.4);border-radius:999px;padding:6px 12px;}
 .nl .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
 .nl .split.r .colhead{order:2;}
@@ -288,9 +271,8 @@ const CSS = `
 .nl .save{background:rgba(16,9,4,.46);border:1px solid rgba(255,237,215,.14);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
 .nl .save .q{font-family:'Instrument Serif',serif;font-size:17px;color:var(--cream);}
 .nl .save .s{font-size:12px;color:rgba(255,237,215,.6);margin-top:3px;}
-.nl .closing{min-height:100svh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,12vh,140px) 24px;overflow:hidden;}
-.nl .closing-bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;}
-.nl .closing-scrim{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 46%,rgba(16,9,4,.35),rgba(16,9,4,.8));}
-.nl .closing-in{position:relative;z-index:2;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
+.nl .closing{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,12vh,140px) 24px;overflow:hidden;background:radial-gradient(90% 80% at 50% 16%,#1b2512 0%,#111a0d 55%,#0c130a 100%);}
+.nl .closing-dunes{position:absolute;left:0;right:0;bottom:0;height:54%;z-index:1;}
+.nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 `;
