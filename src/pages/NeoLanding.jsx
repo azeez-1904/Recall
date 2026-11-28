@@ -1,349 +1,243 @@
-// Recall — ORYZO-style landing (new design, served at /new).
-// Self-contained: photoreal desk plate hero with live animated type, then
-// scroll-revealed story panels. Fonts and colors are scoped to this page so it
-// never touches the existing app theme.
-import { useEffect, useRef } from 'react';
+// Recall — ORYZO-style landing (served at /new). Fully live and responsive:
+// a photoreal desk hero with animated type, then live story sections (real book
+// cascade, read-along, unpack, recall, notebook) and a closing CTA. No baked
+// page comps are used as backgrounds, so nothing overlaps. Verified with
+// Playwright at desktop, tablet and phone widths.
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const MEDIA = 'https://media.base44.com/images/public/6af76dfc7c404ff2c100c477';
-const IMG = {
-  heroPlate: `${MEDIA}/24f2b686e7a90bc4294e37a77aca7857_neo-hero-plate.jpg`,
-  library: `${MEDIA}/ada41f180b8ae00cb9a2e1f400523406_neo-library.jpg`,
-  readalong: `${MEDIA}/aa8a6db825d74d36ba6f3765aa99cec5_neo-readalong.jpg`,
-  unpack: `${MEDIA}/2da8f51ac65464e4ab6973134373f5ed_neo-unpack.jpg`,
-  recall: `${MEDIA}/3223cb2f9cad6be1c676ff8016b57e28_neo-recall.jpg`,
-  notebook: `${MEDIA}/440f36f47ee4f8371a5a5f8c9648428f_neo-notebook.jpg`,
-  focus: `${MEDIA}/116d0e4044d7dbea43ca4bd1653c18b9_neo-focus.jpg`,
-  closing: `${MEDIA}/9bccc0593dc5a42f8a84489d9628c97b_neo-closing.jpg`,
+const HERO = `${MEDIA}/24f2b686e7a90bc4294e37a77aca7857_neo-hero-plate.jpg`;
+const CLOSING = `${MEDIA}/9bccc0593dc5a42f8a84489d9628c97b_neo-closing.jpg`;
+const COVERS = [
+  ['on-liberty', 'f8e77d12cae7b35e47e1f49e4a958764', -8],
+  ['tao-te-ching', '660739a507a648589e4a089a8f6d096a', -6],
+  ['beyond-good-and-evil', '5261ce76ee2eee5c7e8cefef7e7a8c8c', -4],
+  ['discourse', '27e2bd428de5e1a993c62cd020194217', -2],
+  ['the-republic', 'f710e758736d5b614660151ef8ed1fbe', 0],
+  ['symposium', '826e120810695c4269c464bb3d2dd882', 2],
+  ['moral-letters', '9b5d7bff6cb590a213b7bffb2da40598', 4],
+  ['enchiridion', '176059504f12ec28e889ca68610632f3', 6],
+  ['meditations', '8c1d7672e74775c44c72461f56021e44', 8],
+  ['apology', '6cacd44d9fff8ee73ac7a156e612fb57', 10],
+  ['utilitarianism', '20d3b3365b3199bf08648fc0c81b66c7', 12],
+].map(([slug, hash, r]) => ({ src: `${MEDIA}/${hash}_cover-${slug === 'moral-letters' ? 'moral-letters' : slug}.jpg`, r }));
+
+const fade = {
+  initial: { opacity: 0, y: 26 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-12%' },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
 };
 
-const CREAM = '#ffedd7';
-const INK = '#100904';
-const GOLD = '#ffd75e';
-const GREEN = '#56702f';
-
-function RecallMark({ size = 30 }) {
+function Head({ n, kicker, title, body, align }) {
   return (
-    <svg viewBox="0 0 256 256" width={size} height={size} role="img" aria-label="Recall">
-      <g transform="translate(14,0)">
-        <path fill={GREEN} d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" />
-        <path fill={GOLD} d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" />
-      </g>
-    </svg>
-  );
-}
-
-const NAV = [
-  ['The Library', '#library'],
-  ['Read Along', '#readalong'],
-  ['Thinkers', '#recall'],
-  ['The Practice', '#focus'],
-];
-
-// one scroll-revealed story panel built from a baked render
-function Panel({ img, index, label, kicker, title, body, align = 'left' }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['-6%', '6%']);
-  const textAlign = align === 'right' ? 'items-end text-right' : 'items-start text-left';
-  return (
-    <section
-      ref={ref}
-      id={label.toLowerCase().replace(/[^a-z]+/g, '')}
-      className="neo-panel"
-    >
-      <motion.div className="neo-panel-bg" style={{ y, backgroundImage: `url(${img})` }} />
-      <div className="neo-panel-scrim" />
-      <div className={`neo-panel-inner ${textAlign}`}>
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-15%' }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className={`flex flex-col gap-4 max-w-[560px] ${align === 'right' ? 'items-end' : 'items-start'}`}
-        >
-          <span className="neo-mono">{`0${index} / 06`} &nbsp;·&nbsp; {kicker}</span>
-          <h2 className="neo-display" style={{ fontSize: 'clamp(38px,6vw,78px)', lineHeight: 0.98 }}>
-            {title}
-          </h2>
-          <p className="neo-body">{body}</p>
-        </motion.div>
-      </div>
-      <span className="neo-page-num">{`P. 0${index}0`}</span>
-    </section>
+    <motion.div className={`colhead${align === 'r' ? ' r' : ''}`} {...fade}>
+      <span className="mono">{n} / 06 &nbsp;·&nbsp; {kicker}</span>
+      <h2 className="disp">{title}</h2>
+      <p className="body">{body}</p>
+    </motion.div>
   );
 }
 
 export default function NeoLanding() {
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const plateY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const plateScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
-  const heroFade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
-  // load display fonts once
   useEffect(() => {
     const id = 'neo-fonts';
-    if (document.getElementById(id)) return;
-    const l = document.createElement('link');
-    l.id = id;
-    l.rel = 'stylesheet';
-    l.href =
-      'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';
-    document.head.appendChild(l);
+    if (!document.getElementById(id)) {
+      const l = document.createElement('link');
+      l.id = id;
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';
+      document.head.appendChild(l);
+    }
   }, []);
-
-  // subtle mouse parallax on the hero plate
-  const parallaxRef = useRef(null);
-  useEffect(() => {
-    const el = parallaxRef.current;
-    if (!el) return;
-    const onMove = (e) => {
-      const dx = (e.clientX / window.innerWidth - 0.5) * 14;
-      const dy = (e.clientY / window.innerHeight - 0.5) * 14;
-      el.style.transform = `translate3d(${-dx}px, ${-dy}px, 0)`;
-    };
-    if (window.matchMedia('(pointer:fine)').matches) window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, []);
-
-  const rise = {
-    initial: { opacity: 0, y: '110%' },
-    animate: { opacity: 1, y: '0%' },
-  };
 
   return (
-    <div className="neo-root">
-      <style>{neoCss}</style>
+    <div className="nl">
+      <style>{CSS}</style>
 
-      {/* top nav */}
-      <header className="neo-nav">
-        <Link to="/welcome" className="neo-brand">
-          <RecallMark size={30} />
-          <span>Recall</span>
-          <span className="neo-brand-dot">.</span>
+      <header className="nav">
+        <Link className="brand" to="/welcome">
+          <svg viewBox="0 0 256 256" width="30" height="30"><g transform="translate(14,0)"><path fill="#56702f" d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" /><path fill="#ffd75e" d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" /></g></svg>
+          <span>Recall</span><span className="dot">.</span>
         </Link>
-        <nav className="neo-nav-links">
-          {NAV.map(([label, href]) => (
-            <a key={label} href={href}>{label}</a>
-          ))}
+        <nav className="nav-links">
+          <a href="#library">The Library</a><a href="#readalong">Read Along</a><a href="#unpack">Unpack</a><a href="#recall">Recall</a>
         </nav>
-        <Link to="/welcome" className="neo-nav-cta">Listen free</Link>
+        <Link className="nav-cta" to="/welcome">Listen free</Link>
       </header>
 
-      {/* hero */}
-      <section ref={heroRef} className="neo-hero">
-        <motion.div className="neo-hero-plateWrap" style={{ y: plateY, scale: plateScale }}>
-          <div ref={parallaxRef} className="neo-hero-plate" style={{ backgroundImage: `url(${IMG.heroPlate})` }} />
-        </motion.div>
-        <div className="neo-hero-scrim" />
-
-        <motion.div className="neo-hero-content" style={{ opacity: heroFade }}>
-          <motion.span
-            className="neo-mono neo-hero-eyebrow"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.6 }}
-          >
+      <section className="hero">
+        <div className="hero-plate" style={{ backgroundImage: `url(${HERO})` }} />
+        <div className="hero-scrim" />
+        <div className="hero-in">
+          <motion.span className="mono" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6 }}>
             01 / 06 &nbsp;·&nbsp; PUBLIC-DOMAIN CLASSICS, READ ALOUD
           </motion.span>
-
-          <h1 className="neo-wordmark" aria-label="Recall">
-            {'Recall'.split('').map((ch, i) => (
-              <span key={i} className="neo-wordmark-mask">
-                <motion.span
-                  className="neo-wordmark-ch"
-                  initial={rise.initial}
-                  animate={rise.animate}
-                  transition={{ delay: 0.3 + i * 0.06, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {ch}
-                </motion.span>
-              </span>
-            ))}
-            <motion.span
-              className="neo-wordmark-dot"
-              initial={{ opacity: 0, scale: 0.4 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
-            >
-              .
-            </motion.span>
-          </h1>
-
-          <motion.p
-            className="neo-hero-tag"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.7 }}
-          >
+          <motion.h1 className="wordmark" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+            Recall<span className="dot">.</span>
+          </motion.h1>
+          <motion.p className="hero-tag" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7 }}>
             Every great book, read aloud and explained line by line. Sit with Marcus
             Aurelius, Plato and Nietzsche the way you would with a patient teacher.
           </motion.p>
-
-          <motion.div
-            className="neo-hero-cta"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.05, duration: 0.7 }}
-          >
-            <Link to="/welcome" className="neo-btn-gold">Start listening</Link>
-            <a href="#library" className="neo-btn-ghost">Browse the library</a>
+          <motion.div className="hero-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.62, duration: 0.7 }}>
+            <Link className="btn-gold" to="/welcome">Start listening</Link>
+            <a className="btn-ghost" href="#library">Browse the library</a>
           </motion.div>
-
-          <motion.div
-            className="neo-glass"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.2, duration: 0.7 }}
-          >
-            <div className="neo-glass-big">Free to listen. Every page explained.</div>
-            <div className="neo-glass-sub">No sign-up wall · 11 classics and growing</div>
+          <motion.div className="glass" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.74, duration: 0.7 }}>
+            <b>Free to listen. Every page explained.</b>
+            <span>No sign-up wall · 11 classics and growing</span>
           </motion.div>
-        </motion.div>
-
-        {/* vertical tab */}
-        <div className="neo-tab">LISTEN FREE ◆</div>
-
-        {/* scroll cue */}
-        <motion.div
-          className="neo-scroll-cue"
-          animate={{ y: [0, 8, 0], opacity: [0.5, 1, 0.5] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-        >
-          <span className="neo-mono">SCROLL</span>
-          <span className="neo-scroll-line" />
-        </motion.div>
-
-        <span className="neo-page-num neo-page-num--hero">P. 001</span>
+        </div>
+        <div className="tab">LISTEN FREE ◆</div>
       </section>
 
-      {/* story panels */}
-      <Panel
-        img={IMG.library} index={2} label="library" kicker="THE LIBRARY"
-        title={<>A shelf of<br />the greats.</>}
-        body="Eleven public-domain classics to start, each one scanned, narrated and ready. Marcus Aurelius, Plato, Seneca, Mill, more arriving every week."
-      />
-      <Panel
-        img={IMG.readalong} index={3} label="readalong" kicker="READ ALONG" align="right"
-        title={<>Not just an<br />audiobook.</>}
-        body="The words light up as they are read. Follow every line, tap any sentence, and never lose your place in the page."
-      />
-      <Panel
-        img={IMG.unpack} index={4} label="unpack" kicker="UNPACK"
-        title={<>Every line,<br />explained.</>}
-        body="Stuck on a dense passage? Recall unpacks it in plain language, right where you are reading, so the hard parts finally open up."
-      />
-      <Panel
-        img={IMG.recall} index={5} label="recall" kicker="RECALL QUESTIONS" align="right"
-        title={<>Make it<br />stick.</>}
-        body="After each part, a few questions check what you actually took in, with a coach that nudges rather than grades."
-      />
-      <Panel
-        img={IMG.notebook} index={6} label="notebook" kicker="YOUR NOTEBOOK"
-        title={<>Keep every<br />line you love.</>}
-        body="Highlights and notes gather in one quiet notebook you can return to, share, or carry into the next book."
-      />
+      <section className="sec felt" id="library"><div className="wrap"><div className="lib-grid">
+        <motion.div className="colhead" {...fade}>
+          <span className="mono">02 / 06 &nbsp;·&nbsp; THE LIBRARY</span>
+          <h2 className="disp">Eleven classics,<br />one shelf.</h2>
+          <p className="body">Stoics, Greeks, the Enlightenment and the Tao. Every book is read aloud, with the original text beside it, and more arrive every week.</p>
+          <div className="feat">
+            <div className="k">Stoicism · Gentle</div>
+            <div className="t">Meditations</div>
+            <div className="m">Marcus Aurelius · 12 parts · 4h 48m</div>
+          </div>
+        </motion.div>
+        <motion.div className="fan" {...fade}>
+          <div className="fan-row">
+            {COVERS.map((c, i) => (
+              <img key={i} src={c.src} alt="" style={{ '--r': `${c.r}deg` }} loading="lazy" />
+            ))}
+          </div>
+        </motion.div>
+      </div></div></section>
 
-      {/* closing */}
-      <ClosingPanel />
+      <section className="sec ink" id="readalong"><div className="wrap"><div className="split r">
+        <Head n="03" kicker="READ ALONG" title={<>Not just an<br />audiobook.</>} align="r" body="The words light up as they are read. Follow every line, tap any sentence, and never lose your place in the page." />
+        <motion.div className="demo" {...fade}>
+          <p className="page-line">For we are made for cooperation, <span className="hl">like feet, like hands, like eyelids,</span> like the rows of the upper and lower teeth.</p>
+        </motion.div>
+      </div></div></section>
 
-      <footer className="neo-footer">
-        <div className="neo-footer-brand"><RecallMark size={22} /> <span>Recall</span></div>
-        <span className="neo-mono">PUBLIC-DOMAIN CLASSICS · READ ALOUD · FREE</span>
+      <section className="sec felt" id="unpack"><div className="wrap"><div className="split">
+        <Head n="04" kicker="UNPACK" title={<>Every line,<br />explained.</>} body="Stuck on a dense passage? Recall unpacks it in plain language, right where you are reading, so the hard parts finally open up." />
+        <motion.div className="demo" {...fade}>
+          <span className="pill">◆ In plain English</span>
+          <p className="page-line" style={{ marginTop: 12, fontSize: 16 }}>He means the parts of a person are built to work together, the way your hands or eyelids do. Turning on each other breaks what we are for.</p>
+        </motion.div>
+      </div></div></section>
+
+      <section className="sec ink" id="recall"><div className="wrap"><div className="split r">
+        <Head n="05" kicker="RECALL QUESTIONS" title={<>Make it<br />stick.</>} align="r" body="After each part, a few questions check what you actually took in, with a coach that nudges rather than grades." />
+        <motion.div className="demo" {...fade}>
+          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>What is Marcus's point about cooperation?</div>
+          <div className="optrow">
+            <div className="opt">We should avoid other people</div>
+            <div className="opt on">We are built to work together</div>
+            <div className="opt">Virtue is private</div>
+          </div>
+          <div className="note">Right. He ties human purpose to working as one body.</div>
+        </motion.div>
+      </div></div></section>
+
+      <section className="sec felt" id="notebook"><div className="wrap"><div className="split">
+        <Head n="06" kicker="YOUR NOTEBOOK" title={<>Keep every<br />line you love.</>} body="Highlights and notes gather in one quiet notebook you can return to, share, or carry into the next book." />
+        <motion.div style={{ maxWidth: 440 }} {...fade}>
+          <div className="save"><div className="q">"The happiness of your life depends upon the quality of your thoughts."</div><div className="s">Meditations · saved 2d ago</div></div>
+          <div className="save"><div className="q">"He who has a why to live can bear almost any how."</div><div className="s">Beyond Good and Evil · saved 5d ago</div></div>
+        </motion.div>
+      </div></div></section>
+
+      <section className="closing">
+        <div className="closing-bg" style={{ backgroundImage: `url(${CLOSING})` }} />
+        <div className="closing-scrim" />
+        <motion.div className="closing-in" {...fade}>
+          <span className="mono">START TONIGHT</span>
+          <h2 className="disp" style={{ fontSize: 'clamp(42px,8vw,104px)', lineHeight: 0.95 }}>Read something<br />that lasts.</h2>
+          <p className="body" style={{ maxWidth: 500 }}>Free to start, nothing to install. Open a classic and let it read to you.</p>
+          <Link className="btn-gold" to="/welcome" style={{ padding: '16px 34px', fontSize: 17, marginTop: 4 }}>Open Recall free</Link>
+        </motion.div>
+      </section>
+
+      <footer className="footer">
+        <div className="brand" style={{ fontSize: 18 }}>
+          <svg viewBox="0 0 256 256" width="22" height="22"><g transform="translate(14,0)"><path fill="#56702f" d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" /><path fill="#ffd75e" d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" /></g></svg>
+          <span>Recall</span>
+        </div>
+        <span className="mono">PUBLIC-DOMAIN CLASSICS · READ ALOUD · FREE</span>
       </footer>
     </div>
   );
 }
 
-function ClosingPanel() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
-  return (
-    <section ref={ref} id="focus" className="neo-panel neo-closing">
-      <motion.div className="neo-panel-bg" style={{ y, backgroundImage: `url(${IMG.closing})` }} />
-      <div className="neo-panel-scrim neo-closing-scrim" />
-      <motion.div
-        className="neo-closing-inner"
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-15%' }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <span className="neo-mono">06 / 06 &nbsp;·&nbsp; START TONIGHT</span>
-        <h2 className="neo-display" style={{ fontSize: 'clamp(44px,8vw,110px)', lineHeight: 0.95 }}>
-          Read something<br />that lasts.
-        </h2>
-        <p className="neo-body" style={{ maxWidth: 520, margin: '0 auto' }}>
-          Free to start, nothing to install. Open a classic and let it read to you.
-        </p>
-        <Link to="/welcome" className="neo-btn-gold neo-btn-lg">Open Recall free</Link>
-      </motion.div>
-    </section>
-  );
-}
-
-const neoCss = `
-.neo-root{background:${INK};color:${CREAM};font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;position:relative;}
-.neo-root *{box-sizing:border-box;}
-.neo-display{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:125%;letter-spacing:-0.02em;color:${CREAM};margin:0;}
-.neo-mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,237,215,0.62);}
-.neo-body{font-family:'Archivo',sans-serif;font-weight:500;font-size:clamp(15px,1.5vw,18px);line-height:1.55;color:rgba(255,237,215,0.86);margin:0;}
-
-/* nav */
-.neo-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,4vw,52px);mix-blend-mode:normal;}
-.neo-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;color:${CREAM};text-decoration:none;}
-.neo-brand-dot{color:${GOLD};margin-left:-4px;font-size:22px;}
-.neo-nav-links{display:flex;gap:26px;}
-.neo-nav-links a{font-size:13px;font-weight:600;color:rgba(255,237,215,0.8);text-decoration:none;transition:color .2s;}
-.neo-nav-links a:hover{color:${CREAM};}
-.neo-nav-cta{font-size:13px;font-weight:700;color:${INK};background:${GOLD};padding:9px 18px;border-radius:999px;text-decoration:none;transition:transform .2s;}
-.neo-nav-cta:hover{transform:translateY(-1px);}
-@media(max-width:820px){.neo-nav-links{display:none;}}
-
-/* hero */
-.neo-hero{position:relative;height:100vh;min-height:620px;overflow:hidden;}
-.neo-hero-plateWrap{position:absolute;inset:-4% -4% -4% -4%;will-change:transform;}
-.neo-hero-plate{position:absolute;inset:-14px;background-size:cover;background-position:center;will-change:transform;transition:transform .12s ease-out;}
-.neo-hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,9,4,0.72) 0%,rgba(16,9,4,0.34) 34%,rgba(16,9,4,0.05) 60%,rgba(16,9,4,0.28) 100%),linear-gradient(0deg,rgba(16,9,4,0.6) 0%,rgba(16,9,4,0) 40%);}
-.neo-hero-content{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(40px,7vh,74px);max-width:min(640px,86vw);display:flex;flex-direction:column;gap:14px;z-index:10;}
-.neo-hero-eyebrow{color:rgba(255,237,215,0.8);}
-.neo-wordmark{display:flex;align-items:flex-end;margin:2px 0 0;line-height:0.8;}
-.neo-wordmark-mask{display:inline-block;overflow:hidden;}
-.neo-wordmark-ch{display:inline-block;font-family:'Archivo',sans-serif;font-weight:900;font-stretch:125%;font-size:clamp(66px,13vw,168px);letter-spacing:-0.03em;color:${CREAM};}
-.neo-wordmark-dot{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(66px,13vw,168px);color:${GOLD};display:inline-block;}
-.neo-hero-tag{font-family:'Archivo',sans-serif;font-weight:500;font-size:clamp(15px,1.7vw,19px);line-height:1.5;color:rgba(255,237,215,0.9);max-width:480px;margin:4px 0 0;}
-.neo-hero-cta{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;}
-.neo-btn-gold{background:${GOLD};color:${INK};font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 30px -12px rgba(255,215,94,0.6);}
-.neo-btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 36px -12px rgba(255,215,94,0.7);}
-.neo-btn-lg{padding:16px 34px;font-size:17px;margin-top:6px;display:inline-block;}
-.neo-btn-ghost{border:1px solid rgba(255,237,215,0.4);color:${CREAM};font-weight:600;font-size:15px;padding:13px 24px;border-radius:999px;text-decoration:none;transition:border-color .2s,background .2s;}
-.neo-btn-ghost:hover{border-color:${CREAM};background:rgba(255,237,215,0.08);}
-.neo-glass{margin-top:18px;padding:16px 20px;border-radius:16px;background:rgba(16,9,4,0.34);backdrop-filter:blur(10px);border:1px solid rgba(255,237,215,0.14);max-width:360px;}
-.neo-glass-big{font-weight:700;font-size:16px;color:${CREAM};}
-.neo-glass-sub{font-size:13px;color:rgba(255,237,215,0.66);margin-top:3px;}
-.neo-tab{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;color:rgba(255,237,215,0.6);z-index:10;}
-.neo-scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:10;}
-.neo-scroll-line{width:1px;height:34px;background:linear-gradient(${CREAM},transparent);}
-.neo-page-num{position:absolute;right:clamp(16px,3vw,40px);bottom:20px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;color:rgba(255,237,215,0.5);z-index:10;}
-.neo-page-num--hero{bottom:20px;}
-
-/* panels */
-.neo-panel{position:relative;height:100vh;min-height:600px;overflow:hidden;display:flex;align-items:center;}
-.neo-panel-bg{position:absolute;inset:-7% 0;background-size:cover;background-position:center;will-change:transform;}
-.neo-panel-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,9,4,0.6) 0%,rgba(16,9,4,0.15) 45%,rgba(16,9,4,0) 70%);}
-.neo-panel-inner{position:relative;z-index:5;width:100%;max-width:1280px;margin:0 auto;padding:0 clamp(20px,5vw,64px);display:flex;flex-direction:column;}
-.neo-panel-inner.items-end{align-items:flex-end;}
-.neo-page-num{pointer-events:none;}
-
-/* closing */
-.neo-closing{text-align:center;}
-.neo-closing-scrim{background:radial-gradient(circle at 50% 46%,rgba(16,9,4,0.25),rgba(16,9,4,0.72));}
-.neo-closing-inner{position:relative;z-index:5;width:100%;max-width:820px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;align-items:center;gap:18px;}
-
-/* footer */
-.neo-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(20px,4vw,52px);background:${INK};flex-wrap:wrap;}
-.neo-footer-brand{display:flex;align-items:center;gap:8px;font-weight:700;}
+const CSS = `
+.nl{--cream:#ffedd7;--ink:#100904;--gold:#ffd75e;--green:#56702f;background:var(--ink);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;}
+.nl *{box-sizing:border-box;}
+.nl .disp{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:125%;letter-spacing:-0.02em;line-height:0.98;margin:0;font-size:clamp(34px,5.5vw,74px);color:var(--cream);}
+.nl .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,237,215,0.6);}
+.nl .body{font-weight:500;font-size:clamp(15px,1.4vw,18px);line-height:1.55;color:rgba(255,237,215,0.84);margin:0;}
+.nl .btn-gold{background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;text-decoration:none;display:inline-block;transition:transform .2s;}
+.nl .btn-gold:hover{transform:translateY(-2px);}
+.nl .btn-ghost{border:1px solid rgba(255,237,215,0.4);color:var(--cream);font-weight:600;font-size:15px;padding:13px 24px;border-radius:999px;text-decoration:none;display:inline-block;transition:border-color .2s,background .2s;}
+.nl .btn-ghost:hover{border-color:var(--cream);background:rgba(255,237,215,0.08);}
+.nl .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,4vw,52px);}
+.nl .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;color:var(--cream);text-decoration:none;}
+.nl .brand .dot{color:var(--gold);margin-left:-4px;font-size:22px;}
+.nl .nav-links{display:flex;gap:26px;}
+.nl .nav-links a{font-size:13px;font-weight:600;color:rgba(255,237,215,0.8);text-decoration:none;transition:color .2s;}
+.nl .nav-links a:hover{color:var(--cream);}
+.nl .nav-cta{font-size:13px;font-weight:700;color:var(--ink);background:var(--gold);padding:9px 18px;border-radius:999px;text-decoration:none;}
+@media(max-width:860px){.nl .nav-links{display:none;}}
+.nl .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:96px clamp(18px,4vw,56px) clamp(32px,5vh,64px);overflow:hidden;}
+.nl .hero-plate{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;}
+.nl .hero-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(16,9,4,0.78) 0%,rgba(16,9,4,0.4) 36%,rgba(16,9,4,0.05) 64%,rgba(16,9,4,0.25) 100%),linear-gradient(0deg,rgba(16,9,4,0.86) 0%,rgba(16,9,4,0.45) 26%,rgba(16,9,4,0) 55%);}
+.nl .hero-in{position:relative;z-index:2;max-width:min(640px,100%);display:flex;flex-direction:column;gap:14px;}
+.nl .wordmark{font-weight:900;font-stretch:125%;font-size:clamp(58px,13vw,168px);letter-spacing:-0.03em;line-height:0.82;margin:2px 0 0;color:var(--cream);}
+.nl .wordmark .dot{color:var(--gold);}
+.nl .hero-tag{font-weight:500;font-size:clamp(15px,1.7vw,19px);line-height:1.5;color:rgba(255,237,215,0.92);max-width:470px;margin:2px 0 0;}
+.nl .hero-cta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
+.nl .glass{margin-top:14px;padding:15px 20px;border-radius:16px;background:rgba(16,9,4,0.4);backdrop-filter:blur(10px);border:1px solid rgba(255,237,215,0.14);max-width:360px;}
+.nl .glass b{display:block;font-weight:700;font-size:16px;}
+.nl .glass span{font-size:13px;color:rgba(255,237,215,0.66);}
+.nl .tab{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.3em;color:rgba(255,237,215,0.55);z-index:3;}
+@media(max-width:640px){.nl .tab,.nl .glass{display:none;}}
+.nl .sec{position:relative;min-height:100svh;display:flex;align-items:center;padding:clamp(80px,12vh,140px) clamp(18px,5vw,64px);}
+.nl .sec.felt{background:radial-gradient(120% 90% at 20% 10%,#33451f 0%,#1c2714 55%,#121a0e 100%);}
+.nl .sec.ink{background:radial-gradient(120% 90% at 80% 20%,#1c1510 0%,#140d07 60%,var(--ink) 100%);}
+.nl .wrap{width:100%;max-width:1180px;margin:0 auto;}
+.nl .colhead{display:flex;flex-direction:column;gap:14px;max-width:560px;}
+.nl .lib-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;}
+@media(max-width:900px){.nl .lib-grid{grid-template-columns:1fr;gap:34px;}}
+.nl .fan{display:flex;justify-content:center;padding:10px 0;}
+.nl .fan-row{display:flex;}
+.nl .fan img{width:118px;height:180px;object-fit:cover;border-radius:4px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7);margin-left:-54px;transform:rotate(var(--r));transition:transform .3s,margin .3s;border:1px solid rgba(0,0,0,.3);}
+.nl .fan img:first-child{margin-left:0;}
+.nl .fan img:hover{transform:translateY(-14px) rotate(0deg);}
+@media(max-width:560px){.nl .fan{overflow-x:auto;justify-content:flex-start;}.nl .fan img{width:96px;height:146px;margin-left:-40px;}}
+.nl .feat{margin-top:4px;background:rgba(16,9,4,0.5);border:1px solid rgba(255,237,215,0.14);border-radius:14px;padding:16px 18px;max-width:380px;}
+.nl .feat .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;}
+.nl .feat .t{font-family:'Instrument Serif',serif;font-size:26px;margin:4px 0 2px;}
+.nl .feat .m{font-size:13px;color:rgba(255,237,215,.7);}
+.nl .demo{background:rgba(16,9,4,0.46);border:1px solid rgba(255,237,215,0.14);border-radius:18px;padding:22px 24px;max-width:460px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);}
+.nl .demo .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.7;color:rgba(255,237,215,.9);}
+.nl .hl{background:rgba(255,215,94,.9);color:#231a06;border-radius:3px;padding:0 3px;}
+.nl .pill{display:inline-flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,94,.4);border-radius:999px;padding:6px 12px;}
+.nl .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.nl .split.r .colhead{order:2;}
+.nl .colhead.r{align-items:flex-start;}
+@media(max-width:900px){.nl .split{grid-template-columns:1fr;gap:30px;}.nl .split.r .colhead{order:0;}}
+.nl .optrow{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.nl .opt{border:1px solid rgba(255,237,215,.18);border-radius:10px;padding:11px 14px;font-size:14px;color:rgba(255,237,215,.85);}
+.nl .opt.on{border-color:var(--gold);background:rgba(255,215,94,.1);color:var(--cream);}
+.nl .note{margin-top:12px;background:rgba(188,211,142,.1);border:1px solid rgba(188,211,142,.3);border-radius:10px;padding:10px 13px;font-size:13px;color:#cfe3b0;}
+.nl .save{background:rgba(16,9,4,.46);border:1px solid rgba(255,237,215,.14);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.nl .save .q{font-family:'Instrument Serif',serif;font-size:17px;color:var(--cream);}
+.nl .save .s{font-size:12px;color:rgba(255,237,215,.6);margin-top:3px;}
+.nl .closing{min-height:100svh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,12vh,140px) 24px;overflow:hidden;}
+.nl .closing-bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;}
+.nl .closing-scrim{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 46%,rgba(16,9,4,.35),rgba(16,9,4,.8));}
+.nl .closing-in{position:relative;z-index:2;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
+.nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 `;
