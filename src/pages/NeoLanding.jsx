@@ -83,7 +83,7 @@ function ReadAlongDemo() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="demo rich glass">
+    <div className="demo rich">
       <p className="page-line rl-text">
         {RL_WORDS.map((w, k) => (
           <span key={k} className={`rl-w${k < i ? ' said' : ''}${k === i ? ' now' : ''}`}>{w} </span>
@@ -102,7 +102,7 @@ function ReadAlongDemo() {
 function UnpackDemo() {
   const step = useLoop(3, 1700);
   return (
-    <div className="demo rich glass">
+    <div className="demo rich">
       <p className="page-line">He who has a why to live can bear{' '}
         <span className={`up-phrase${step >= 1 ? ' on' : ''}`}>almost any how</span>.
       </p>
@@ -119,7 +119,7 @@ const RC_OPTS = ['We should avoid other people', 'We are built to work together'
 function RecallDemo() {
   const step = useLoop(4, 1500);
   return (
-    <div className="demo rich glass">
+    <div className="demo rich">
       <div className="rc-q">What is Marcus’s point about cooperation?</div>
       <div className="optrow">
         {RC_OPTS.map((t, k) => (
@@ -144,7 +144,7 @@ const NB_QUOTES = [
 function NotebookDemo() {
   const step = useLoop(NB_QUOTES.length + 2, 1150);
   return (
-    <div className="demo rich glass">
+    <div className="demo rich">
       <div className="nb-count"><b><Counter to={127} /> lines kept</b> · 9 day streak</div>
       <div className="nb-stack">
         {NB_QUOTES.map((q, k) => (
@@ -255,7 +255,7 @@ export default function NeoLanding() {
           </motion.p>
           <motion.div className="hero-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.54, duration: 0.7 }}>
             <Link className="btn-gold" to="/welcome">Start listening</Link>
-            <a className="btn-ghost glass" href="#library">Browse the library</a>
+            <a className="btn-ghost" href="#library">Browse the library</a>
           </motion.div>
           <motion.p className="hero-fine" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.7 }}>
             Free to listen · no sign-up wall · 11 classics and growing
@@ -388,7 +388,7 @@ const CSS = `
 .nl .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.75;color:rgba(255,237,215,.9);margin:0;}
 .nl .rl-w{transition:color .15s;color:rgba(255,237,215,.5);}
 .nl .rl-w.said{color:rgba(255,237,215,.92);}
-.nl .rl-w.now{background:rgba(255,215,94,.92);color:#231a06;border-radius:4px;box-shadow:0 0 0 3px rgba(255,215,94,.92);}
+.nl .rl-w.now{background:rgba(255,215,94,.92);color:#231a06;border-radius:3px;padding:1px 3px;margin:0 -1px;}
 .nl .rl-bar{display:flex;align-items:center;gap:12px;}
 .nl .rl-play{width:30px;height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--gold);color:#231a06;font-size:11px;}
 .nl .rl-wave{flex:1;display:flex;align-items:center;gap:3px;height:22px;overflow:hidden;}
