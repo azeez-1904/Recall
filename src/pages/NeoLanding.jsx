@@ -83,7 +83,7 @@ function ReadAlongDemo() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="demo rich">
+    <div className="demo rich glass">
       <p className="page-line rl-text">
         {RL_WORDS.map((w, k) => (
           <span key={k} className={`rl-w${k < i ? ' said' : ''}${k === i ? ' now' : ''}`}>{w} </span>
@@ -102,7 +102,7 @@ function ReadAlongDemo() {
 function UnpackDemo() {
   const step = useLoop(3, 1700);
   return (
-    <div className="demo rich">
+    <div className="demo rich glass">
       <p className="page-line">He who has a why to live can bear{' '}
         <span className={`up-phrase${step >= 1 ? ' on' : ''}`}>almost any how</span>.
       </p>
@@ -119,7 +119,7 @@ const RC_OPTS = ['We should avoid other people', 'We are built to work together'
 function RecallDemo() {
   const step = useLoop(4, 1500);
   return (
-    <div className="demo rich">
+    <div className="demo rich glass">
       <div className="rc-q">What is Marcus’s point about cooperation?</div>
       <div className="optrow">
         {RC_OPTS.map((t, k) => (
@@ -144,7 +144,7 @@ const NB_QUOTES = [
 function NotebookDemo() {
   const step = useLoop(NB_QUOTES.length + 2, 1150);
   return (
-    <div className="demo rich">
+    <div className="demo rich glass">
       <div className="nb-count"><b><Counter to={127} /> lines kept</b> · 9 day streak</div>
       <div className="nb-stack">
         {NB_QUOTES.map((q, k) => (
@@ -180,11 +180,35 @@ export default function NeoLanding() {
     }
   }, []);
 
-  return (
-    <div className="nl">
-      <style>{CSS}</style>
+  const [glassOn, setGlassOn] = useState(true);
+  useEffect(() => {
+    try { if (localStorage.getItem('recall-glass') === '0') setGlassOn(false); } catch (e) { /* ignore */ }
+  }, []);
+  const toggleGlass = () => setGlassOn((on) => {
+    const next = !on;
+    try { localStorage.setItem('recall-glass', next ? '1' : '0'); } catch (e) { /* ignore */ }
+    return next;
+  });
 
-      <header className="nav">
+  return (
+    <div className={glassOn ? 'nl' : 'nl glass-off'}>
+      <style>{CSS}</style>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
+        <filter id="nl-lens" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="14" result="t" />
+          <feGaussianBlur in="t" stdDeviation="2.4" result="s" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="80" xChannelSelector="R" yChannelSelector="G" result="rC" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="68" xChannelSelector="R" yChannelSelector="G" result="gC" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="56" xChannelSelector="R" yChannelSelector="G" result="bC" />
+          <feColorMatrix in="rC" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feColorMatrix in="gC" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feColorMatrix in="bC" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feBlend in="r" in2="g" mode="screen" result="rg" />
+          <feBlend in="rg" in2="b" mode="screen" />
+        </filter>
+      </defs></svg>
+
+      <header className="nav glass">
         <Link className="brand" to="/welcome">
           <Mark size={30} />
           <span>Recall</span><span className="dot">.</span>
@@ -231,7 +255,7 @@ export default function NeoLanding() {
           </motion.p>
           <motion.div className="hero-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.54, duration: 0.7 }}>
             <Link className="btn-gold" to="/welcome">Start listening</Link>
-            <a className="btn-ghost" href="#library">Browse the library</a>
+            <a className="btn-ghost glass" href="#library">Browse the library</a>
           </motion.div>
           <motion.p className="hero-fine" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.7 }}>
             Free to listen · no sign-up wall · 11 classics and growing
@@ -292,6 +316,10 @@ export default function NeoLanding() {
         </div>
         <span className="footer-fine">Public-domain classics, read aloud, free.</span>
       </footer>
+
+      <button className="glass-toggle" onClick={toggleGlass} aria-pressed={glassOn} title="Toggle the liquid glass effect">
+        Glass<span className={glassOn ? 'gt-sw on' : 'gt-sw'}><i /></span>
+      </button>
     </div>
   );
 }
@@ -306,7 +334,7 @@ const CSS = `
 .nl .btn-gold:hover{transform:translateY(-2px);}
 .nl .btn-ghost{border:1px solid rgba(255,237,215,0.4);color:var(--cream);font-weight:600;font-size:15px;padding:13px 24px;border-radius:999px;text-decoration:none;display:inline-block;transition:border-color .2s,background .2s;}
 .nl .btn-ghost:hover{border-color:var(--cream);background:rgba(255,237,215,0.08);}
-.nl .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,4vw,52px);}
+.nl .nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1040px,calc(100% - 26px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 12px 11px 22px;border-radius:999px;}
 .nl .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;color:var(--cream);text-decoration:none;}
 .nl .brand .dot{color:var(--gold);margin-left:-4px;font-size:22px;}
 .nl .nav-links{display:flex;gap:26px;}
@@ -396,6 +424,20 @@ const CSS = `
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 .nl .footer-fine{font-size:13px;color:rgba(255,237,215,.55);}
+.nl .glass{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.16));border:1px solid rgba(255,245,224,.34);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 3px 3px 10px -4px rgba(120,220,255,.3),inset -3px -3px 10px -4px rgba(255,140,170,.3),inset 0 -16px 32px -14px rgba(0,0,0,.4),0 26px 60px -26px rgba(0,0,0,.55);}
+.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(2px) saturate(1.6) brightness(1.04) url(#nl-lens);-webkit-backdrop-filter:blur(3px) saturate(1.6);}
+.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(140% 60% at 28% -6%,rgba(255,255,255,.34),transparent 55%),linear-gradient(120deg,rgba(120,220,255,.09),transparent 32%,transparent 68%,rgba(255,150,180,.1));}
+.nl .demo.glass{background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.22));}
+.nl.glass-off .glass{background:rgba(16,9,4,.55);border-color:rgba(255,237,215,.14);box-shadow:0 24px 50px -26px rgba(0,0,0,.6);}
+.nl.glass-off .demo.glass{background:rgba(16,9,4,0.5);border-color:rgba(255,237,215,0.14);}
+.nl.glass-off .nav.glass{background:rgba(13,15,10,.72);}
+.nl.glass-off .glass::before{display:none;}
+.nl.glass-off .glass::after{display:none;}
+.nl .glass-toggle{position:fixed;right:20px;bottom:18px;z-index:60;display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;color:rgba(255,237,215,.85);background:rgba(13,15,10,.58);border:1px solid rgba(255,237,215,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;font-family:'Archivo',sans-serif;}
+.nl .gt-sw{width:38px;height:21px;border-radius:999px;background:rgba(255,237,215,.22);position:relative;transition:background .2s;}
+.nl .gt-sw.on{background:var(--gold);}
+.nl .gt-sw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#231a06;transition:left .2s;}
+.nl .gt-sw.on i{left:19px;}
 @media(max-width:620px){
 .nl .hero{justify-content:flex-end;padding-bottom:clamp(28px,5vh,48px);}
 .nl .hero-scrim{background:linear-gradient(0deg,rgba(16,9,4,.96) 0%,rgba(16,9,4,.86) 46%,rgba(16,9,4,.42) 74%,rgba(16,9,4,0) 100%);}
