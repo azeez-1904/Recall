@@ -399,4 +399,15 @@ const CSS = `
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 .nl .footer-fine{font-size:13px;color:rgba(255,237,215,.55);}
+@media(max-width:620px){
+.nl .hero{justify-content:flex-end;padding-bottom:clamp(28px,5vh,48px);}
+.nl .hero-scrim{background:linear-gradient(0deg,rgba(16,9,4,.96) 0%,rgba(16,9,4,.86) 46%,rgba(16,9,4,.42) 74%,rgba(16,9,4,0) 100%);}
+.nl .wordmark{font-size:clamp(46px,14.5vw,74px);}
+.nl .hero-tag{font-size:16px;}
+.nl .carousel-sec{align-items:flex-start;}
+.nl .carousel-wrap{padding-top:clamp(84px,11vh,104px);padding-bottom:40px;}
+.nl .carousel-scrim{background:linear-gradient(180deg,rgba(13,19,10,.94) 0%,rgba(13,19,10,.74) 34%,rgba(13,19,10,.18) 55%,rgba(13,19,10,0) 72%);}
+.nl .feat-t,.nl .feat-m{text-shadow:0 2px 16px rgba(13,19,10,.95),0 1px 3px rgba(13,19,10,.9);}
+.nl .disp{text-shadow:0 2px 20px rgba(13,19,10,.7);}
+}
 `;
