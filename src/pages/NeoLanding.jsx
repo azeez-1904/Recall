@@ -197,9 +197,9 @@ export default function NeoLanding() {
         <filter id="nl-lens" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="14" result="t" />
           <feGaussianBlur in="t" stdDeviation="2.4" result="s" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="80" xChannelSelector="R" yChannelSelector="G" result="rC" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="68" xChannelSelector="R" yChannelSelector="G" result="gC" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="56" xChannelSelector="R" yChannelSelector="G" result="bC" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="74" xChannelSelector="R" yChannelSelector="G" result="rC" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="70" xChannelSelector="R" yChannelSelector="G" result="gC" />
+          <feDisplacementMap in="SourceGraphic" in2="s" scale="66" xChannelSelector="R" yChannelSelector="G" result="bC" />
           <feColorMatrix in="rC" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
           <feColorMatrix in="gC" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
           <feColorMatrix in="bC" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
@@ -385,6 +385,7 @@ const CSS = `
 @media(max-width:900px){.nl .split{grid-template-columns:1fr;gap:34px;}.nl .split.r .colhead{order:0;}}
 .nl .demo{background:rgba(16,9,4,0.5);border:1px solid rgba(255,237,215,0.14);border-radius:18px;padding:22px 24px;max-width:470px;box-shadow:0 34px 70px -34px rgba(0,0,0,.85);}
 .nl .demo.rich{display:flex;flex-direction:column;gap:16px;}
+.nl .split:not(.r) .demo{max-width:440px;}
 .nl .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.75;color:rgba(255,237,215,.9);margin:0;}
 .nl .rl-w{transition:color .15s;color:rgba(255,237,215,.5);}
 .nl .rl-w.said{color:rgba(255,237,215,.92);}
@@ -424,9 +425,9 @@ const CSS = `
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 .nl .footer-fine{font-size:13px;color:rgba(255,237,215,.55);}
-.nl .glass{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.16));border:1px solid rgba(255,245,224,.34);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 3px 3px 10px -4px rgba(120,220,255,.3),inset -3px -3px 10px -4px rgba(255,140,170,.3),inset 0 -16px 32px -14px rgba(0,0,0,.4),0 26px 60px -26px rgba(0,0,0,.55);}
-.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(2px) saturate(1.6) brightness(1.04) url(#nl-lens);-webkit-backdrop-filter:blur(3px) saturate(1.6);}
-.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(140% 60% at 28% -6%,rgba(255,255,255,.34),transparent 55%),linear-gradient(120deg,rgba(120,220,255,.09),transparent 32%,transparent 68%,rgba(255,150,180,.1));}
+.nl .glass{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.16));border:1px solid rgba(255,245,224,.34);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 3px 3px 10px -4px rgba(205,220,225,.14),inset -3px -3px 10px -4px rgba(255,224,190,.14),inset 0 -16px 32px -14px rgba(0,0,0,.4),0 26px 60px -26px rgba(0,0,0,.55);}
+.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(2px) saturate(1.4) brightness(1.04) url(#nl-lens);-webkit-backdrop-filter:blur(3px) saturate(1.4);}
+.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(140% 60% at 28% -6%,rgba(255,255,255,.32),transparent 55%),linear-gradient(120deg,rgba(210,222,226,.06),transparent 32%,transparent 68%,rgba(255,228,196,.07));}
 .nl .demo.glass{background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.22));}
 .nl.glass-off .glass{background:rgba(16,9,4,.55);border-color:rgba(255,237,215,.14);box-shadow:0 24px 50px -26px rgba(0,0,0,.6);}
 .nl.glass-off .demo.glass{background:rgba(16,9,4,0.5);border-color:rgba(255,237,215,0.14);}
