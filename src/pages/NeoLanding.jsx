@@ -1,8 +1,8 @@
-// Recall — ORYZO-style landing (served at /new). Fully live and responsive:
-// photoreal desk hero, the real 3D book carousel for the library, live story
-// sections, and a live cypress closing scene. No baked page comps are used as
-// backgrounds. Verified with Playwright at desktop, tablet and phone widths.
-import { useEffect } from 'react';
+// Recall — ORYZO-style landing (served at /new). Photoreal desk hero, the real
+// 3D book carousel, live animated feature demos that show how Recall differs from
+// a plain audiobook, and a live cypress closing. No baked page comps. Verified
+// with Playwright at desktop, tablet and phone widths.
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -31,7 +31,134 @@ const fade = {
   viewport: { once: true, margin: '-12%' },
   transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
 };
-const stagger = (i) => ({ ...fade, transition: { ...fade.transition, delay: 0.08 * i } });
+
+// small looping state machine for the auto-playing demos
+function useLoop(steps, interval) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => (x + 1) % steps), interval);
+    return () => clearInterval(t);
+  }, [steps, interval]);
+  return i;
+}
+
+function Counter({ to, dur = 1200 }) {
+  const [n, setN] = useState(0);
+  const ref = useRef(null);
+  const started = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting && !started.current) {
+        started.current = true;
+        const t0 = performance.now();
+        const tick = (t) => {
+          const p = Math.min(1, (t - t0) / dur);
+          setN(Math.round(p * p * (3 - 2 * p) * to));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to, dur]);
+  return <span ref={ref}>{n}</span>;
+}
+
+function Vs({ no, yes }) {
+  return (
+    <div className="vs">
+      <div className="vs-row vs-no"><span className="vs-ic no">✕</span><span><b>Audiobook</b> · {no}</span></div>
+      <div className="vs-row vs-yes"><span className="vs-ic yes">✓</span><span><b>Recall</b> · {yes}</span></div>
+    </div>
+  );
+}
+
+const RL_WORDS = 'For we are made for cooperation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth.'.split(' ');
+function ReadAlongDemo() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => (x >= RL_WORDS.length - 1 ? 0 : x + 1)), 240);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="demo rich">
+      <div className="rl-chip"><span className="rl-dot" /> Reading aloud · Meditations</div>
+      <p className="page-line rl-text">
+        {RL_WORDS.map((w, k) => (
+          <span key={k} className={`rl-w${k < i ? ' said' : ''}${k === i ? ' now' : ''}`}>{w} </span>
+        ))}
+      </p>
+      <div className="rl-bar">
+        <span className="rl-play">▶</span>
+        <div className="rl-wave">{Array.from({ length: 30 }).map((_, k) => <i key={k} style={{ animationDelay: `${(k % 10) * 0.08}s` }} />)}</div>
+        <span className="rl-time">02:14</span>
+      </div>
+      <Vs no="audio only, eyes closed" yes="the page lights up word by word" />
+    </div>
+  );
+}
+
+function UnpackDemo() {
+  const step = useLoop(3, 1700);
+  return (
+    <div className="demo rich">
+      <p className="page-line">He who has a why to live can bear{' '}
+        <span className={`up-phrase${step >= 1 ? ' on' : ''}`}>almost any how</span>.
+      </p>
+      <motion.div className="up-card" animate={{ opacity: step >= 2 ? 1 : 0, y: step >= 2 ? 0 : 16 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+        <span className="pill">◆ In plain English</span>
+        <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: 'rgba(255,237,215,.9)' }}>If your life has a strong purpose, you can put up with almost any hardship to reach it.</p>
+      </motion.div>
+      <Vs no="a hard line stays a hard line" yes="tap it, get it in plain English" />
+    </div>
+  );
+}
+
+const RC_OPTS = ['We should avoid other people', 'We are built to work together', 'Virtue is a private matter'];
+function RecallDemo() {
+  const step = useLoop(4, 1500);
+  return (
+    <div className="demo rich">
+      <div className="rc-q">What is Marcus’s point about cooperation?</div>
+      <div className="optrow">
+        {RC_OPTS.map((t, k) => (
+          <div key={k} className={`opt${step >= 2 && k === 1 ? ' on' : ''}${step === 1 && k === 1 ? ' hov' : ''}`}>
+            {t}{step >= 2 && k === 1 && <span className="opt-check">✓</span>}
+          </div>
+        ))}
+      </div>
+      <motion.div className="note" animate={{ opacity: step >= 3 ? 1 : 0, y: step >= 3 ? 0 : 8 }} transition={{ duration: 0.4 }}>
+        Right — he ties human purpose to working as one body.
+      </motion.div>
+      <Vs no="you listen once and forget" yes="a question after each part makes it stick" />
+    </div>
+  );
+}
+
+const NB_QUOTES = [
+  ['The happiness of your life depends upon the quality of your thoughts.', 'Meditations'],
+  ['He who has a why to live can bear almost any how.', 'Beyond Good and Evil'],
+  ['The unexamined life is not worth living.', 'Apology'],
+];
+function NotebookDemo() {
+  const step = useLoop(NB_QUOTES.length + 2, 1150);
+  return (
+    <div className="demo rich">
+      <div className="nb-count"><Counter to={127} /> lines kept · 9 day streak</div>
+      <div className="nb-stack">
+        {NB_QUOTES.map((q, k) => (
+          <motion.div key={k} className="save" animate={k < step ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.96 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="q">“{q[0]}”</div><div className="s">{q[1]}</div>
+          </motion.div>
+        ))}
+      </div>
+      <Vs no="nothing to keep when it ends" yes="every highlight in one notebook" />
+    </div>
+  );
+}
 
 function Head({ n, kicker, title, body, align }) {
   return (
@@ -119,7 +246,6 @@ export default function NeoLanding() {
         <div className="tab">LISTEN FREE ◆</div>
       </section>
 
-      {/* library — the real 3D book carousel behind the copy */}
       <section className="carousel-sec" id="library">
         <BookRowCanvas />
         <div className="carousel-scrim" />
@@ -138,41 +264,23 @@ export default function NeoLanding() {
       </section>
 
       <section className="sec ink" id="readalong"><div className="wrap"><div className="split r">
-        <Head n="03" kicker="READ ALONG" title={<>Not just an<br />audiobook.</>} align="r" body="The words light up as they are read. Follow every line, tap any sentence, and never lose your place in the page." />
-        <motion.div className="demo" {...fade}>
-          <p className="page-line">For we are made for cooperation,{' '}
-            <motion.span className="hl" initial={{ backgroundSize: '0% 100%' }} whileInView={{ backgroundSize: '100% 100%' }} viewport={{ once: true }} transition={{ duration: 1.1, delay: 0.25, ease: 'easeInOut' }}>like feet, like hands, like eyelids,</motion.span>{' '}
-            like the rows of the upper and lower teeth.</p>
-        </motion.div>
+        <Head n="03" kicker="READ ALONG" title={<>You read along,<br />not just listen.</>} align="r" body="A normal audiobook leaves you staring at nothing. In Recall the exact words light up as they are spoken, so you follow every line and never lose your place." />
+        <motion.div {...fade}><ReadAlongDemo /></motion.div>
       </div></div></section>
 
       <section className="sec felt" id="unpack"><div className="wrap"><div className="split">
-        <Head n="04" kicker="UNPACK" title={<>Every line,<br />explained.</>} body="Stuck on a dense passage? Recall unpacks it in plain language, right where you are reading, so the hard parts finally open up." />
-        <motion.div className="demo" initial={{ opacity: 0, y: 26, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-12%' }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
-          <span className="pill">◆ In plain English</span>
-          <p className="page-line" style={{ marginTop: 12, fontSize: 16 }}>He means the parts of a person are built to work together, the way your hands or eyelids do. Turning on each other breaks what we are for.</p>
-        </motion.div>
+        <Head n="04" kicker="UNPACK" title={<>The hard lines<br />open up.</>} body="Old books are full of dense, knotted sentences. Tap any line and Recall rewrites it in plain English, right where you are reading — no notes, no second tab, no giving up." />
+        <motion.div {...fade}><UnpackDemo /></motion.div>
       </div></div></section>
 
       <section className="sec ink" id="recall"><div className="wrap"><div className="split r">
-        <Head n="05" kicker="RECALL QUESTIONS" title={<>Make it<br />stick.</>} align="r" body="After each part, a few questions check what you actually took in, with a coach that nudges rather than grades." />
-        <motion.div className="demo" {...fade}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>What is Marcus's point about cooperation?</div>
-          <div className="optrow">
-            {['We should avoid other people', 'We are built to work together', 'Virtue is private'].map((t, i) => (
-              <motion.div key={i} className={`opt${i === 1 ? ' on' : ''}`} {...stagger(i)}>{t}</motion.div>
-            ))}
-          </div>
-          <motion.div className="note" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.5, duration: 0.5 }}>Right. He ties human purpose to working as one body.</motion.div>
-        </motion.div>
+        <Head n="05" kicker="RECALL QUESTIONS" title={<>It actually<br />sticks.</>} align="r" body="Most audiobooks go in one ear and out the other. After each part Recall asks you a couple of questions, with a coach that nudges instead of grading, so the ideas stay with you." />
+        <motion.div {...fade}><RecallDemo /></motion.div>
       </div></div></section>
 
       <section className="sec felt" id="notebook"><div className="wrap"><div className="split">
-        <Head n="06" kicker="YOUR NOTEBOOK" title={<>Keep every<br />line you love.</>} body="Highlights and notes gather in one quiet notebook you can return to, share, or carry into the next book." />
-        <motion.div style={{ maxWidth: 440 }} {...fade}>
-          <motion.div className="save" {...stagger(0)}><div className="q">“The happiness of your life depends upon the quality of your thoughts.”</div><div className="s">Meditations · saved 2d ago</div></motion.div>
-          <motion.div className="save" {...stagger(1)}><div className="q">“He who has a why to live can bear almost any how.”</div><div className="s">Beyond Good and Evil · saved 5d ago</div></motion.div>
-        </motion.div>
+        <Head n="06" kicker="YOUR NOTEBOOK" title={<>Keep every<br />line you love.</>} body="When an audiobook ends you are left with nothing. Every line you highlight in Recall gathers in one notebook, next to a streak that keeps you coming back." />
+        <motion.div {...fade}><NotebookDemo /></motion.div>
       </div></div></section>
 
       <section className="closing">
@@ -256,21 +364,57 @@ const CSS = `
 .nl .feat .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;}
 .nl .feat .t{font-family:'Instrument Serif',serif;font-size:26px;margin:4px 0 2px;}
 .nl .feat .m{font-size:13px;color:rgba(255,237,215,.7);}
-.nl .demo{background:rgba(16,9,4,0.46);border:1px solid rgba(255,237,215,0.14);border-radius:18px;padding:22px 24px;max-width:460px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);}
-.nl .demo .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.7;color:rgba(255,237,215,.9);}
-.nl .hl{background-image:linear-gradient(rgba(255,215,94,.9),rgba(255,215,94,.9));background-repeat:no-repeat;background-position:left center;color:#231a06;border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
-.nl .pill{display:inline-flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,94,.4);border-radius:999px;padding:6px 12px;}
 .nl .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
 .nl .split.r .colhead{order:2;}
 .nl .colhead.r{align-items:flex-start;}
-@media(max-width:900px){.nl .split{grid-template-columns:1fr;gap:30px;}.nl .split.r .colhead{order:0;}}
-.nl .optrow{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
-.nl .opt{border:1px solid rgba(255,237,215,.18);border-radius:10px;padding:11px 14px;font-size:14px;color:rgba(255,237,215,.85);}
-.nl .opt.on{border-color:var(--gold);background:rgba(255,215,94,.1);color:var(--cream);}
-.nl .note{margin-top:12px;background:rgba(188,211,142,.1);border:1px solid rgba(188,211,142,.3);border-radius:10px;padding:10px 13px;font-size:13px;color:#cfe3b0;}
-.nl .save{background:rgba(16,9,4,.46);border:1px solid rgba(255,237,215,.14);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
-.nl .save .q{font-family:'Instrument Serif',serif;font-size:17px;color:var(--cream);}
+@media(max-width:900px){.nl .split{grid-template-columns:1fr;gap:34px;}.nl .split.r .colhead{order:0;}}
+/* demo card */
+.nl .demo{background:rgba(16,9,4,0.5);border:1px solid rgba(255,237,215,0.14);border-radius:18px;padding:22px 24px;max-width:470px;box-shadow:0 34px 70px -34px rgba(0,0,0,.85);}
+.nl .demo.rich{display:flex;flex-direction:column;gap:14px;}
+.nl .page-line{font-family:'Instrument Serif',serif;font-size:19px;line-height:1.75;color:rgba(255,237,215,.9);margin:0;}
+/* read along */
+.nl .rl-chip{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,94,.35);border-radius:999px;padding:5px 11px;}
+.nl .rl-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:rl-pulse 1.4s ease-in-out infinite;}
+@keyframes rl-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.nl .rl-w{transition:color .15s;color:rgba(255,237,215,.5);}
+.nl .rl-w.said{color:rgba(255,237,215,.92);}
+.nl .rl-w.now{background:rgba(255,215,94,.92);color:#231a06;border-radius:4px;box-shadow:0 0 0 3px rgba(255,215,94,.92);}
+.nl .rl-bar{display:flex;align-items:center;gap:12px;margin-top:2px;}
+.nl .rl-play{width:30px;height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--gold);color:#231a06;font-size:11px;}
+.nl .rl-wave{flex:1;display:flex;align-items:center;gap:3px;height:22px;overflow:hidden;}
+.nl .rl-wave i{display:block;width:3px;border-radius:2px;background:rgba(255,215,94,.8);animation:rl-wave 1s ease-in-out infinite;}
+@keyframes rl-wave{0%,100%{height:5px}50%{height:20px}}
+.nl .rl-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,237,215,.6);}
+/* unpack */
+.nl .up-phrase{border-radius:4px;padding:0 3px;transition:background .3s,color .3s;}
+.nl .up-phrase.on{background:rgba(255,215,94,.9);color:#231a06;}
+.nl .up-card{background:rgba(188,211,142,.1);border:1px solid rgba(188,211,142,.32);border-radius:12px;padding:12px 14px;}
+.nl .pill{display:inline-flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,215,94,.4);border-radius:999px;padding:6px 12px;}
+/* recall */
+.nl .rc-q{font-weight:700;font-size:16px;color:var(--cream);}
+.nl .optrow{display:flex;flex-direction:column;gap:8px;}
+.nl .opt{position:relative;border:1px solid rgba(255,237,215,.18);border-radius:10px;padding:11px 14px;font-size:14px;color:rgba(255,237,215,.85);transition:border-color .25s,background .25s,transform .25s;}
+.nl .opt.hov{border-color:rgba(255,237,215,.4);transform:translateX(3px);}
+.nl .opt.on{border-color:var(--gold);background:rgba(255,215,94,.12);color:var(--cream);}
+.nl .opt-check{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--gold);color:#231a06;font-size:11px;}
+.nl .note{background:rgba(188,211,142,.1);border:1px solid rgba(188,211,142,.3);border-radius:10px;padding:10px 13px;font-size:13px;color:#cfe3b0;}
+/* notebook */
+.nl .nb-count{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;}
+.nl .nb-stack{display:flex;flex-direction:column;gap:10px;min-height:188px;}
+.nl .save{background:rgba(16,9,4,.46);border:1px solid rgba(255,237,215,.14);border-radius:12px;padding:13px 15px;}
+.nl .save .q{font-family:'Instrument Serif',serif;font-size:16px;color:var(--cream);line-height:1.4;}
 .nl .save .s{font-size:12px;color:rgba(255,237,215,.6);margin-top:3px;}
+/* vs strip */
+.nl .vs{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-top:14px;border-top:1px dashed rgba(255,237,215,.16);}
+.nl .vs-row{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.4;}
+.nl .vs-row b{font-weight:700;}
+.nl .vs-no{color:rgba(255,237,215,.5);}
+.nl .vs-no b{color:rgba(255,237,215,.7);}
+.nl .vs-yes{color:rgba(255,237,215,.92);}
+.nl .vs-yes b{color:var(--gold);}
+.nl .vs-ic{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;}
+.nl .vs-ic.no{background:rgba(255,237,215,.12);color:rgba(255,237,215,.6);}
+.nl .vs-ic.yes{background:var(--gold);color:#231a06;}
 .nl .closing{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,12vh,140px) 24px;overflow:hidden;background:radial-gradient(90% 80% at 50% 16%,#1b2512 0%,#111a0d 55%,#0c130a 100%);}
 .nl .closing-dunes{position:absolute;left:0;right:0;bottom:0;height:54%;z-index:1;}
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
