@@ -6,6 +6,20 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
+
+const NAV = [['The Library', '#library'], ['Read Along', '#readalong'], ['Unpack', '#unpack'], ['Recall', '#recall']];
+
+function Mark({ size }) {
+  return (
+    <svg viewBox="0 0 256 256" width={size} height={size} style={{ display: 'block' }} aria-hidden="true">
+      <g transform="translate(14,0)">
+        <path fill="#56702f" d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" />
+        <path fill="#ffd75e" d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" />
+      </g>
+    </svg>
+  );
+}
 
 const MEDIA = 'https://media.base44.com/images/public/6af76dfc7c404ff2c100c477';
 const HERO = `${MEDIA}/24f2b686e7a90bc4294e37a77aca7857_neo-hero-plate.jpg`;
@@ -59,13 +73,36 @@ export default function NeoLanding() {
 
       <header className="nav">
         <Link className="brand" to="/welcome">
-          <svg viewBox="0 0 256 256" width="30" height="30"><g transform="translate(14,0)"><path fill="#56702f" d="M128,28 A100,100 0 0 0 128,228 A50,50 0 0 0 128,128 A50,50 0 0 1 128,28 Z" /><path fill="#ffd75e" d="M128,56 A72,72 0 0 1 198.2,144 A78,78 0 0 0 128,100 A22,22 0 0 1 106,78 A22,22 0 0 1 128,56 Z" /></g></svg>
+          <Mark size={30} />
           <span>Recall</span><span className="dot">.</span>
         </Link>
         <nav className="nav-links">
-          <a href="#library">The Library</a><a href="#readalong">Read Along</a><a href="#unpack">Unpack</a><a href="#recall">Recall</a>
+          {NAV.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
         </nav>
-        <Link className="nav-cta" to="/welcome">Listen free</Link>
+        <div className="nav-right">
+          <Link className="nav-cta" to="/welcome">Listen free</Link>
+          <Dialog.Root>
+            <Dialog.Trigger asChild>
+              <button className="burger" aria-label="Open menu"><span /><span /></button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="menu-overlay" />
+              <Dialog.Content className="menu-panel" aria-describedby={undefined}>
+                <Dialog.Title className="sr-only">Menu</Dialog.Title>
+                <div className="menu-head">
+                  <span className="brand" style={{ fontSize: 18 }}><Mark size={24} /> Recall<span className="dot">.</span></span>
+                  <Dialog.Close asChild><button className="menu-close" aria-label="Close menu">✕</button></Dialog.Close>
+                </div>
+                <nav className="menu-links">
+                  {NAV.map(([label, href]) => (
+                    <Dialog.Close asChild key={href}><a href={href}>{label}</a></Dialog.Close>
+                  ))}
+                </nav>
+                <Dialog.Close asChild><Link className="btn-gold" to="/welcome" style={{ marginTop: 'auto' }}>Listen free</Link></Dialog.Close>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
       </header>
 
       <section className="hero">
@@ -76,7 +113,7 @@ export default function NeoLanding() {
             01 / 06 &nbsp;·&nbsp; PUBLIC-DOMAIN CLASSICS, READ ALOUD
           </motion.span>
           <motion.h1 className="wordmark" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-            Recall<span className="dot">.</span>
+            <span className="wm-mark"><Mark size="0.8em" /></span>Recall<span className="dot">.</span>
           </motion.h1>
           <motion.p className="hero-tag" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7 }}>
             Every great book, read aloud and explained line by line. Sit with Marcus
@@ -189,13 +226,29 @@ const CSS = `
 .nl .nav-links a{font-size:13px;font-weight:600;color:rgba(255,237,215,0.8);text-decoration:none;transition:color .2s;}
 .nl .nav-links a:hover{color:var(--cream);}
 .nl .nav-cta{font-size:13px;font-weight:700;color:var(--ink);background:var(--gold);padding:9px 18px;border-radius:999px;text-decoration:none;}
-@media(max-width:860px){.nl .nav-links{display:none;}}
+.nl .nav-right{display:flex;align-items:center;gap:12px;}
+.nl .burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;border:1px solid rgba(255,237,215,.25);border-radius:10px;background:rgba(16,9,4,.3);cursor:pointer;padding:0 9px;}
+.nl .burger span{display:block;height:2px;width:100%;background:var(--cream);border-radius:2px;}
+@media(max-width:860px){.nl .nav-links{display:none;}.nl .burger{display:flex;}}
+.menu-overlay{position:fixed;inset:0;background:rgba(10,6,3,.6);backdrop-filter:blur(2px);z-index:100;animation:nl-fade .2s ease;}
+.menu-panel{position:fixed;top:0;right:0;bottom:0;width:min(82vw,340px);z-index:101;background:#141b10;border-left:1px solid rgba(255,237,215,.12);padding:20px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;animation:nl-slide .26s cubic-bezier(.22,1,.36,1);font-family:'Archivo',sans-serif;color:var(--cream,#ffedd7);}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.menu-head .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffedd7;}
+.menu-head .dot{color:#ffd75e;margin-left:-3px;}
+.menu-close{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,237,215,.2);background:transparent;color:#ffedd7;font-size:15px;cursor:pointer;}
+.menu-links{display:flex;flex-direction:column;}
+.menu-links a{font-size:20px;font-weight:700;color:#ffedd7;text-decoration:none;padding:14px 2px;border-bottom:1px solid rgba(255,237,215,.08);}
+.menu-panel .btn-gold{text-align:center;background:#ffd75e;color:#100904;font-weight:700;padding:14px;border-radius:999px;text-decoration:none;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@keyframes nl-fade{from{opacity:0}to{opacity:1}}
+@keyframes nl-slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .nl .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:96px clamp(18px,4vw,56px) clamp(32px,5vh,64px);overflow:hidden;}
 .nl .hero-plate{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;}
 .nl .hero-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(16,9,4,0.78) 0%,rgba(16,9,4,0.4) 36%,rgba(16,9,4,0.05) 64%,rgba(16,9,4,0.25) 100%),linear-gradient(0deg,rgba(16,9,4,0.86) 0%,rgba(16,9,4,0.45) 26%,rgba(16,9,4,0) 55%);}
 .nl .hero-in{position:relative;z-index:2;max-width:min(640px,100%);display:flex;flex-direction:column;gap:14px;}
-.nl .wordmark{font-weight:900;font-stretch:125%;font-size:clamp(58px,13vw,168px);letter-spacing:-0.03em;line-height:0.82;margin:2px 0 0;color:var(--cream);}
+.nl .wordmark{display:flex;align-items:center;gap:0.14em;flex-wrap:nowrap;font-weight:900;font-stretch:125%;font-size:clamp(52px,12.5vw,168px);letter-spacing:-0.03em;line-height:0.82;margin:2px 0 0;color:var(--cream);}
 .nl .wordmark .dot{color:var(--gold);}
+.nl .wm-mark{flex:0 0 auto;display:inline-flex;}
 .nl .hero-tag{font-weight:500;font-size:clamp(15px,1.7vw,19px);line-height:1.5;color:rgba(255,237,215,0.92);max-width:470px;margin:2px 0 0;}
 .nl .hero-cta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
 .nl .glass{margin-top:14px;padding:15px 20px;border-radius:16px;background:rgba(16,9,4,0.4);backdrop-filter:blur(10px);border:1px solid rgba(255,237,215,0.14);max-width:360px;}
