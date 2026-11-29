@@ -193,20 +193,6 @@ export default function NeoLanding() {
   return (
     <div className={glassOn ? 'nl' : 'nl glass-off'}>
       <style>{CSS}</style>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
-        <filter id="nl-lens" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="14" result="t" />
-          <feGaussianBlur in="t" stdDeviation="2.4" result="s" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="74" xChannelSelector="R" yChannelSelector="G" result="rC" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="70" xChannelSelector="R" yChannelSelector="G" result="gC" />
-          <feDisplacementMap in="SourceGraphic" in2="s" scale="66" xChannelSelector="R" yChannelSelector="G" result="bC" />
-          <feColorMatrix in="rC" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feColorMatrix in="gC" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feColorMatrix in="bC" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-          <feBlend in="r" in2="g" mode="screen" result="rg" />
-          <feBlend in="rg" in2="b" mode="screen" />
-        </filter>
-      </defs></svg>
 
       <header className="nav glass">
         <Link className="brand" to="/welcome">
@@ -425,9 +411,9 @@ const CSS = `
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 .nl .footer-fine{font-size:13px;color:rgba(255,237,215,.55);}
-.nl .glass{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.16));border:1px solid rgba(255,245,224,.34);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 3px 3px 10px -4px rgba(205,220,225,.14),inset -3px -3px 10px -4px rgba(255,224,190,.14),inset 0 -16px 32px -14px rgba(0,0,0,.4),0 26px 60px -26px rgba(0,0,0,.55);}
-.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(2px) saturate(1.4) brightness(1.04) url(#nl-lens);-webkit-backdrop-filter:blur(3px) saturate(1.4);}
-.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(140% 60% at 28% -6%,rgba(255,255,255,.32),transparent 55%),linear-gradient(120deg,rgba(210,222,226,.06),transparent 32%,transparent 68%,rgba(255,228,196,.07));}
+.nl .glass{position:relative;isolation:isolate;background:rgba(22,24,17,0.4);border:1px solid rgba(255,245,224,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -12px 26px -16px rgba(0,0,0,.4),0 14px 38px -18px rgba(0,0,0,.55);}
+.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);}
+.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 70% at 30% -12%,rgba(255,255,255,.24),transparent 60%);}
 .nl .demo.glass{background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.22));}
 .nl.glass-off .glass{background:rgba(16,9,4,.55);border-color:rgba(255,237,215,.14);box-shadow:0 24px 50px -26px rgba(0,0,0,.6);}
 .nl.glass-off .demo.glass{background:rgba(16,9,4,0.5);border-color:rgba(255,237,215,0.14);}
