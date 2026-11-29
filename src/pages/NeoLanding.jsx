@@ -180,21 +180,11 @@ export default function NeoLanding() {
     }
   }, []);
 
-  const [glassOn, setGlassOn] = useState(true);
-  useEffect(() => {
-    try { if (localStorage.getItem('recall-glass') === '0') setGlassOn(false); } catch (e) { /* ignore */ }
-  }, []);
-  const toggleGlass = () => setGlassOn((on) => {
-    const next = !on;
-    try { localStorage.setItem('recall-glass', next ? '1' : '0'); } catch (e) { /* ignore */ }
-    return next;
-  });
-
   return (
-    <div className={glassOn ? 'nl' : 'nl glass-off'}>
+    <div className="nl">
       <style>{CSS}</style>
 
-      <header className="nav glass">
+      <header className="nav">
         <Link className="brand" to="/welcome">
           <Mark size={30} />
           <span>Recall</span><span className="dot">.</span>
@@ -302,10 +292,6 @@ export default function NeoLanding() {
         </div>
         <span className="footer-fine">Public-domain classics, read aloud, free.</span>
       </footer>
-
-      <button className="glass-toggle" onClick={toggleGlass} aria-pressed={glassOn} title="Toggle the liquid glass effect">
-        Glass<span className={glassOn ? 'gt-sw on' : 'gt-sw'}><i /></span>
-      </button>
     </div>
   );
 }
@@ -411,20 +397,7 @@ const CSS = `
 .nl .closing-in{position:relative;z-index:3;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px;}
 .nl .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(18px,4vw,52px);background:var(--ink);flex-wrap:wrap;}
 .nl .footer-fine{font-size:13px;color:rgba(255,237,215,.55);}
-.nl .glass{position:relative;isolation:isolate;background:rgba(22,24,17,0.4);border:1px solid rgba(255,245,224,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -12px 26px -16px rgba(0,0,0,.4),0 14px 38px -18px rgba(0,0,0,.55);}
-.nl .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);}
-.nl .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 70% at 30% -12%,rgba(255,255,255,.24),transparent 60%);}
-.nl .demo.glass{background:linear-gradient(135deg,rgba(255,240,214,.1),rgba(255,237,215,.03) 50%,rgba(16,9,4,.22));}
-.nl.glass-off .glass{background:rgba(16,9,4,.55);border-color:rgba(255,237,215,.14);box-shadow:0 24px 50px -26px rgba(0,0,0,.6);}
-.nl.glass-off .demo.glass{background:rgba(16,9,4,0.5);border-color:rgba(255,237,215,0.14);}
-.nl.glass-off .nav.glass{background:rgba(13,15,10,.72);}
-.nl.glass-off .glass::before{display:none;}
-.nl.glass-off .glass::after{display:none;}
-.nl .glass-toggle{position:fixed;right:20px;bottom:18px;z-index:60;display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;color:rgba(255,237,215,.85);background:rgba(13,15,10,.58);border:1px solid rgba(255,237,215,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;font-family:'Archivo',sans-serif;}
-.nl .gt-sw{width:38px;height:21px;border-radius:999px;background:rgba(255,237,215,.22);position:relative;transition:background .2s;}
-.nl .gt-sw.on{background:var(--gold);}
-.nl .gt-sw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#231a06;transition:left .2s;}
-.nl .gt-sw.on i{left:19px;}
+.nl .nav{background:rgba(13,15,10,.82);border:1px solid rgba(255,237,215,.14);box-shadow:0 24px 50px -26px rgba(0,0,0,.6);}
 @media(max-width:620px){
 .nl .hero{justify-content:flex-end;padding-bottom:clamp(28px,5vh,48px);}
 .nl .hero-scrim{background:linear-gradient(0deg,rgba(16,9,4,.96) 0%,rgba(16,9,4,.86) 46%,rgba(16,9,4,.42) 74%,rgba(16,9,4,0) 100%);}
