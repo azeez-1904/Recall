@@ -1,5 +1,5 @@
-// Recall — ORYZO-style landing (served at /new). De-slopped per the unslop method:
-// no mono counters, no chip badges, no decorative diamonds. Section labels are
+// Recall — ORYZO-style landing. Served at /welcome (live) and /new. De-slopped per the
+// unslop method: no mono counters, no chip badges, no decorative diamonds. Section labels are
 // quiet serif italics; comparisons are plain lines. Photoreal desk hero, the real
 // 3D book carousel, live animated feature demos, a live cypress closing.
 import { useEffect, useRef, useState } from 'react';
