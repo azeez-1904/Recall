@@ -234,7 +234,7 @@ export default function NeoLanding() {
             <a className="btn-ghost" href="#library">Browse the library</a>
           </motion.div>
           <motion.p className="hero-fine" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.7 }}>
-            Free to listen · no sign-up wall · 11 classics and growing
+            Free to start · 11 classics and growing
           </motion.p>
         </div>
       </section>
