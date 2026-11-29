@@ -185,7 +185,7 @@ export default function NeoLanding() {
       <style>{CSS}</style>
 
       <header className="nav">
-        <Link className="brand" to="/welcome">
+        <Link className="brand" to="/">
           <Mark size={30} />
           <span>Recall</span><span className="dot">.</span>
         </Link>
@@ -193,7 +193,7 @@ export default function NeoLanding() {
           {NAV.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
         </nav>
         <div className="nav-right">
-          <Link className="nav-cta" to="/welcome">Listen free</Link>
+          <Link className="nav-cta" to="/register">Listen free</Link>
           <Dialog.Root>
             <Dialog.Trigger asChild>
               <button className="burger" aria-label="Open menu"><span /><span /></button>
@@ -211,7 +211,7 @@ export default function NeoLanding() {
                     <Dialog.Close asChild key={href}><a href={href}>{label}</a></Dialog.Close>
                   ))}
                 </nav>
-                <Dialog.Close asChild><Link className="btn-gold" to="/welcome" style={{ marginTop: 'auto' }}>Listen free</Link></Dialog.Close>
+                <Dialog.Close asChild><Link className="btn-gold" to="/register" style={{ marginTop: 'auto' }}>Listen free</Link></Dialog.Close>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
@@ -230,7 +230,7 @@ export default function NeoLanding() {
             Aurelius, Plato and Nietzsche the way you would with a patient teacher.
           </motion.p>
           <motion.div className="hero-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.54, duration: 0.7 }}>
-            <Link className="btn-gold" to="/welcome">Start listening</Link>
+            <Link className="btn-gold" to="/register">Start listening</Link>
             <a className="btn-ghost" href="#library">Browse the library</a>
           </motion.div>
           <motion.p className="hero-fine" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.7 }}>
@@ -281,7 +281,7 @@ export default function NeoLanding() {
           <span className="kick">Start tonight</span>
           <h2 className="disp" style={{ fontSize: 'clamp(42px,8vw,104px)', lineHeight: 0.95 }}>Read something<br />that lasts.</h2>
           <p className="body" style={{ maxWidth: 500 }}>Free to start, nothing to install. Open a classic and let it read to you.</p>
-          <Link className="btn-gold" to="/welcome" style={{ padding: '16px 34px', fontSize: 17, marginTop: 4 }}>Open Recall free</Link>
+          <Link className="btn-gold" to="/register" style={{ padding: '16px 34px', fontSize: 17, marginTop: 4 }}>Open Recall free</Link>
         </motion.div>
       </section>
 

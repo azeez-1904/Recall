@@ -76,8 +76,9 @@ const AuthenticatedApp = () => {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/contact" element={<Contact />} />
-      <Route path="/welcome" element={<Home />} />
+      <Route path="/welcome" element={<NeoLanding />} />
       <Route path="/new" element={<NeoLanding />} />
+      <Route path="/classic" element={<Home />} />
       <Route path="/coach" element={<Navigate to="/library" replace />} />
       <Route path="/book/:bookId" element={<Navigate to="/library" replace />} />
       <Route path="/u/:username" element={<PublicProfile />} />
