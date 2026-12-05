@@ -17,6 +17,7 @@ import RouteFallback from '@/components/RouteFallback';
 const Layout = lazy(() => import('@/components/Layout'));
 const Home = lazy(() => import('@/pages/Home'));
 const NeoLanding = lazy(() => import('@/pages/NeoLanding'));
+const DesignGuide = lazy(() => import('@/pages/DesignGuide'));
 const Today = lazy(() => import('@/pages/Today'));
 const Shelf = lazy(() => import('@/pages/Shelf'));
 const WorkPage = lazy(() => import('@/pages/WorkPage'));
@@ -79,6 +80,7 @@ const AuthenticatedApp = () => {
       <Route path="/welcome" element={<NeoLanding />} />
       <Route path="/new" element={<NeoLanding />} />
       <Route path="/classic" element={<Home />} />
+      <Route path="/design" element={<DesignGuide />} />
       <Route path="/coach" element={<Navigate to="/library" replace />} />
       <Route path="/book/:bookId" element={<Navigate to="/library" replace />} />
       <Route path="/u/:username" element={<PublicProfile />} />
