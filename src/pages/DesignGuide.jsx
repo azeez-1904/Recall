@@ -1,27 +1,34 @@
-// Recall product UI preview, served at /design. A high fidelity mockup of the
-// core reading experience, built with the Recall design system. Static, no live
-// audio or data; it shows how a real screen looks and feels.
+// Recall landing, served at /design. A fresh take, distinct from /welcome,
+// grounded in the real app: the 11 works in the library, their traditions and
+// authors, the four features, and the real funnel to /register. Design system
+// per DESIGN.md. Self contained.
 import { useEffect, useState } from 'react';
 
 const LINES = [
-  'Begin the morning by saying to thyself, I shall meet with the busybody,',
-  'the ungrateful, arrogant, deceitful, envious, unsocial.',
-  'All these things happen to them by reason of their ignorance of what is good and evil.',
-  'For we are made for cooperation, like feet, like hands, like eyelids,',
+  'For we are made for cooperation,',
+  'like feet, like hands, like eyelids,',
   'like the rows of the upper and lower teeth.',
-  'To act against one another then is contrary to nature.',
 ];
 
-const OPTS = [
-  'We should keep to ourselves',
-  'We are built to work together',
-  'Virtue is a private matter',
+// The real library, grouped the way the Work entity groups it by tradition.
+const SHELF = [
+  ['Meditations', 'Marcus Aurelius', 'Stoicism'],
+  ['The Enchiridion', 'Epictetus', 'Stoicism'],
+  ['Moral Letters', 'Seneca', 'Stoicism'],
+  ['The Republic', 'Plato', 'Ancient Greek'],
+  ['Apology', 'Plato', 'Ancient Greek'],
+  ['Symposium', 'Plato', 'Ancient Greek'],
+  ['Beyond Good and Evil', 'Nietzsche', 'Existentialism'],
+  ['Discourse on the Method', 'Descartes', 'Rationalism'],
+  ['On Liberty', 'John Stuart Mill', 'Political'],
+  ['Utilitarianism', 'John Stuart Mill', 'Ethics'],
+  ['Tao Te Ching', 'Laozi', 'Eastern'],
 ];
 
-const NOTES = [
-  ['For we are made for cooperation, like feet, like hands', 'Meditations, II'],
-  ['He who has a why to live can bear almost any how', 'Beyond Good and Evil'],
-  ['The unexamined life is not worth living', 'Apology'],
+const STEPS = [
+  ['Read along', 'The words light up as they are spoken, so you follow every line and never lose your place.'],
+  ['Unpack', 'Tap any dense sentence. Recall rewrites it in plain English, right where you are reading.'],
+  ['Recall', 'After each part, a couple of questions with a coach that nudges, so the ideas actually stay.'],
 ];
 
 function Mark({ size }) {
@@ -47,140 +54,191 @@ export default function DesignGuide() {
     }
   }, []);
 
-  const [live, setLive] = useState(3);
-  const [playing, setPlaying] = useState(true);
-
+  const [live, setLive] = useState(0);
   useEffect(() => {
-    if (!playing) return undefined;
-    const t = setInterval(() => setLive((x) => (x + 1) % LINES.length), 2600);
+    const t = setInterval(() => setLive((x) => (x + 1) % LINES.length), 1700);
     return () => clearInterval(t);
-  }, [playing]);
+  }, []);
 
   return (
-    <div className="rap">
+    <div className="rl">
       <style>{CSS}</style>
 
-      <header className="bar">
-        <span className="brand"><Mark size={24} /> Recall<i>.</i></span>
-        <nav className="bar-nav"><span>Today</span><span className="on">Listen</span><span>Library</span><span>Notebook</span></nav>
-        <span className="streak">9 day streak</span>
+      <header className="nav">
+        <a className="brand" href="#top"><Mark size={28} /> Recall<i>.</i></a>
+        <nav className="nav-links"><a href="#library">Library</a><a href="#how">How it works</a><a href="#keep">Notebook</a></nav>
+        <a className="nav-cta" href="/register">Listen free</a>
       </header>
 
-      <main className="stage">
-        <section className="reader">
-          <div className="reader-head">
-            <div className="rh-title">Meditations</div>
-            <div className="rh-meta">Marcus Aurelius · Book II · Part 3 of 12</div>
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <h1 className="h1">The classics,<br />read aloud<br />and made clear.</h1>
+          <p className="sub">
+            Sit with Marcus Aurelius, Plato, and Nietzsche the way you would with a patient teacher.
+            Every line read to you, every hard passage unpacked, every idea worth keeping saved.
+          </p>
+          <div className="cta">
+            <a className="btn-gold" href="/register">Start listening</a>
+            <a className="btn-ghost" href="#library">See the library</a>
           </div>
-
-          <div className="passage">
-            {LINES.map((line, i) => (
-              <span key={i}>
-                <span className={`pl${i === live ? ' live' : ''}${i < live ? ' said' : ''}`}>{line} </span>
-                {i === live && (
-                  <span className="explain">
-                    <span className="explain-tag">In plain English</span>
-                    We are made to work together, the way parts of one body do. Turning on each other goes against our nature.
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <aside className="rail">
-          <div className="panel">
-            <div className="panel-k">After this part</div>
-            <div className="q">What is Marcus{"’"}s point about cooperation?</div>
-            <div className="opts">
-              {OPTS.map((t, i) => (
-                <div key={t} className={`opt${i === 1 ? ' pick' : ''}`}>{t}</div>
-              ))}
-            </div>
-            <div className="coach">Exactly. He ties human purpose to working as one body.</div>
-          </div>
-
-          <div className="panel">
-            <div className="panel-k">Your notebook</div>
-            {NOTES.map(([q, s]) => (
-              <div className="note" key={q}>
-                <div className="note-q">{q}</div>
-                <div className="note-s">{s}</div>
-              </div>
-            ))}
-          </div>
-        </aside>
-      </main>
-
-      <footer className="player">
-        <button className={`play${playing ? ' on' : ''}`} onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play'}>
-          {playing ? <span className="pause"><i /><i /></span> : <span className="tri" />}
-        </button>
-        <div className="p-mid">
-          <div className="p-title">Meditations, Book II <span>· Marcus Aurelius</span></div>
-          <div className="wave">{Array.from({ length: 48 }).map((_, k) => (
-            <i key={k} className={k < (live + 1) * 8 ? 'done' : ''} style={{ height: `${6 + ((k * 7) % 16)}px` }} />
-          ))}</div>
+          <p className="fine">Free to start · 11 classics and growing</p>
         </div>
-        <div className="p-right"><span className="speed">1.0x</span><span className="time">12:04</span></div>
+
+        <div className="hero-read">
+          <div className="hr-head">Meditations · Book II</div>
+          <div className="hr-lines">
+            {LINES.map((line, i) => (
+              <span key={i} className={`hl${i === live ? ' on' : ''}${i < live ? ' past' : ''}`}>{line} </span>
+            ))}
+          </div>
+          <div className="hr-explain"><i>In plain English</i> We are made to work together, the way parts of one body do.</div>
+          <div className="hr-bar"><span className="hr-play" /><span className="hr-prog"><span style={{ width: `${(live + 1) / LINES.length * 100}%` }} /></span></div>
+        </div>
+      </section>
+
+      <section className="library" id="library">
+        <div className="sec-head">
+          <span className="kick">The library</span>
+          <h2 className="h2">Eleven classics, eight traditions, one shelf.</h2>
+          <p className="lead">Stoics, Greeks, the Enlightenment, and the Tao. Each read aloud with the original text beside it.</p>
+        </div>
+        <div className="shelf">
+          {SHELF.map(([title, author, trad]) => (
+            <article className="book" key={title}>
+              <div className="book-spine" />
+              <div className="book-body">
+                <div className="book-trad">{trad}</div>
+                <div className="book-title">{title}</div>
+                <div className="book-author">{author}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="how" id="how">
+        <div className="sec-head">
+          <span className="kick">How it works</span>
+          <h2 className="h2">Listen, understand, remember.</h2>
+        </div>
+        <div className="steps">
+          {STEPS.map(([t, d], i) => (
+            <div className="step" key={t}>
+              <div className="step-n">{i + 1}</div>
+              <div className="step-t">{t}</div>
+              <p className="step-d">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="keep" id="keep">
+        <div className="keep-copy">
+          <span className="kick">Your notebook</span>
+          <h2 className="h2">Keep every line you love.</h2>
+          <p className="lead">
+            When an audiobook ends you are left with nothing. Every line you highlight gathers in one
+            notebook, next to a streak that keeps you coming back.
+          </p>
+        </div>
+        <div className="keep-card">
+          <div className="kc-count"><b>127 lines kept</b> over a 9 day streak</div>
+          <div className="kc-note"><div className="kcn-q">For we are made for cooperation, like feet, like hands</div><div className="kcn-s">Meditations, II</div></div>
+          <div className="kc-note"><div className="kcn-q">He who has a why to live can bear almost any how</div><div className="kcn-s">Beyond Good and Evil</div></div>
+          <div className="kc-note"><div className="kcn-q">The unexamined life is not worth living</div><div className="kcn-s">Apology</div></div>
+        </div>
+      </section>
+
+      <section className="close">
+        <span className="kick">Start tonight</span>
+        <h2 className="close-h">Read something<br />that lasts.</h2>
+        <p className="lead" style={{ maxWidth: '26ch', margin: '0 auto' }}>Free to start, nothing to install. Open a classic and let it read to you.</p>
+        <a className="btn-gold big" href="/register">Open Recall free</a>
+      </section>
+
+      <footer className="foot">
+        <span className="brand small"><Mark size={20} /> Recall</span>
+        <span className="foot-fine">Public domain classics, read aloud, free.</span>
       </footer>
     </div>
   );
 }
 
 const CSS = `
-.rap{--cream:#ffedd7;--ink:#100904;--gold:#ffd75e;--green:#56702f;background:radial-gradient(130% 80% at 78% -8%,#1c1409 0%,#140d07 48%,#0b0603 100%);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;}
-.rap *{box-sizing:border-box;}
+.rl{--cream:#ffedd7;--ink:#100904;--gold:#ffd75e;--green:#56702f;background:var(--ink);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;}
+.rl *{box-sizing:border-box;}
+.rl a{text-decoration:none;color:inherit;}
+.rl .kick{font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(18px,1.8vw,22px);color:var(--gold);}
+.rl .h2{font-weight:800;font-stretch:120%;letter-spacing:-0.02em;line-height:1.02;font-size:clamp(28px,4.4vw,52px);margin:10px 0 0;}
+.rl .lead{font-weight:500;font-size:clamp(15px,1.4vw,18px);line-height:1.55;color:rgba(255,237,215,.78);margin:14px 0 0;max-width:56ch;}
+.rl .btn-gold{background:var(--gold);color:#231a06;font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;display:inline-block;transition:transform .2s;}
+.rl .btn-gold:hover{transform:translateY(-2px);}
+.rl .btn-gold.big{padding:16px 34px;font-size:17px;margin-top:8px;}
+.rl .btn-ghost{border:1px solid rgba(255,237,215,.4);color:var(--cream);font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px;display:inline-block;}
 
-.rap .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,40px);background:rgba(13,15,10,.72);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,237,215,.1);}
-.rap .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;}
-.rap .brand i{color:var(--gold);font-style:normal;margin-left:-3px;font-size:21px;}
-.rap .bar-nav{display:flex;gap:22px;font-size:14px;font-weight:600;color:rgba(255,237,215,.6);}
-.rap .bar-nav .on{color:var(--cream);}
-.rap .bar-nav span{cursor:default;}
-@media(max-width:700px){.rap .bar-nav{display:none;}}
-.rap .streak{font-family:'Instrument Serif',serif;font-style:italic;font-size:16px;color:var(--gold);}
+.rl .nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,48px);background:rgba(13,15,10,.72);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,237,215,.1);}
+.rl .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;}
+.rl .brand i{color:var(--gold);font-style:normal;margin-left:-3px;font-size:22px;}
+.rl .nav-links{display:flex;gap:24px;font-size:13px;font-weight:600;color:rgba(255,237,215,.72);}
+.rl .nav-links a:hover{color:var(--cream);}
+@media(max-width:720px){.rl .nav-links{display:none;}}
+.rl .nav-cta{font-size:13px;font-weight:700;color:var(--ink);background:var(--gold);padding:9px 18px;border-radius:999px;}
 
-.rap .stage{flex:1;width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 140px;display:grid;grid-template-columns:1fr 340px;gap:clamp(28px,4vw,56px);align-items:start;}
-@media(max-width:900px){.rap .stage{grid-template-columns:1fr;}}
+.rl .hero{max-width:1160px;margin:0 auto;padding:clamp(40px,8vh,96px) clamp(16px,4vw,48px) clamp(48px,9vh,110px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,72px);align-items:center;}
+@media(max-width:860px){.rl .hero{grid-template-columns:1fr;gap:40px;}}
+.rl .h1{font-weight:900;font-stretch:125%;letter-spacing:-0.03em;line-height:.92;font-size:clamp(44px,8vw,92px);margin:0;}
+.rl .sub{font-weight:500;font-size:clamp(15px,1.5vw,18px);line-height:1.55;color:rgba(255,237,215,.82);max-width:46ch;margin:24px 0 0;}
+.rl .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+.rl .fine{font-size:13px;color:rgba(255,237,215,.55);margin:16px 0 0;}
 
-.rap .reader-head{margin-bottom:26px;}
-.rap .rh-title{font-family:'Instrument Serif',serif;font-size:clamp(30px,5vw,46px);line-height:1;}
-.rap .rh-meta{font-size:13px;color:rgba(255,237,215,.55);margin-top:8px;}
-.rap .passage{font-family:'Instrument Serif',serif;font-size:clamp(22px,2.6vw,30px);line-height:1.85;color:rgba(255,237,215,.46);max-width:34ch;}
-.rap .pl{transition:color .4s;border-radius:4px;}
-.rap .pl.said{color:rgba(255,237,215,.8);}
-.rap .pl.live{color:#231a06;background:rgba(255,215,94,.92);padding:2px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
-.rap .explain{display:block;font-family:'Archivo',sans-serif;font-size:15px;line-height:1.55;color:rgba(255,237,215,.9);background:rgba(16,9,4,.6);border:1px solid rgba(255,237,215,.14);border-left:2px solid rgba(188,211,142,.6);border-radius:12px;padding:14px 16px;margin:16px 0;max-width:460px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8);}
-.rap .explain-tag{display:block;font-family:'Instrument Serif',serif;font-style:italic;font-size:14px;color:#cfe3b0;margin-bottom:6px;}
+.rl .hero-read{background:rgba(16,9,4,.5);border:1px solid rgba(255,237,215,.14);border-radius:20px;padding:26px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9);}
+.rl .hr-head{font-size:13px;color:rgba(255,237,215,.55);margin-bottom:16px;}
+.rl .hr-lines{font-family:'Instrument Serif',serif;font-size:clamp(20px,2.4vw,27px);line-height:1.7;color:rgba(255,237,215,.42);}
+.rl .hl{transition:color .4s;}
+.rl .hl.past{color:rgba(255,237,215,.8);}
+.rl .hl.on{color:#231a06;background:rgba(255,215,94,.92);border-radius:4px;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+.rl .hr-explain{font-size:14px;line-height:1.5;color:rgba(255,237,215,.88);border-left:2px solid rgba(188,211,142,.6);padding-left:12px;margin:20px 0 0;}
+.rl .hr-explain i{display:block;font-family:'Instrument Serif',serif;font-style:italic;color:#cfe3b0;margin-bottom:4px;}
+.rl .hr-bar{display:flex;align-items:center;gap:12px;margin-top:22px;}
+.rl .hr-play{width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:var(--gold);position:relative;}
+.rl .hr-play:after{content:"";position:absolute;top:9px;left:11px;border-left:9px solid #231a06;border-top:6px solid transparent;border-bottom:6px solid transparent;}
+.rl .hr-prog{flex:1;height:4px;border-radius:2px;background:rgba(255,237,215,.18);overflow:hidden;}
+.rl .hr-prog span{display:block;height:100%;background:var(--gold);transition:width .5s;}
 
-.rap .rail{display:flex;flex-direction:column;gap:18px;position:sticky;top:88px;}
-@media(max-width:900px){.rap .rail{position:static;}}
-.rap .panel{background:rgba(16,9,4,.5);border:1px solid rgba(255,237,215,.12);border-radius:18px;padding:20px;box-shadow:0 30px 60px -36px rgba(0,0,0,.8);}
-.rap .panel-k{font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;color:var(--gold);margin-bottom:12px;}
-.rap .q{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:12px;}
-.rap .opts{display:flex;flex-direction:column;gap:8px;}
-.rap .opt{border:1px solid rgba(255,237,215,.16);border-radius:10px;padding:10px 13px;font-size:14px;color:rgba(255,237,215,.82);}
-.rap .opt.pick{border-color:var(--gold);background:rgba(255,215,94,.12);color:var(--cream);}
-.rap .coach{font-family:'Instrument Serif',serif;font-size:15px;line-height:1.5;color:#cfe3b0;border-left:2px solid rgba(188,211,142,.5);padding-left:12px;margin-top:14px;}
-.rap .note{padding:11px 0;border-top:1px solid rgba(255,237,215,.08);}
-.rap .note:first-of-type{border-top:none;padding-top:2px;}
-.rap .note-q{font-family:'Instrument Serif',serif;font-size:15px;line-height:1.4;color:var(--cream);}
-.rap .note-s{font-size:12px;color:rgba(255,237,215,.5);margin-top:3px;}
+.rl .library,.rl .how,.rl .keep,.rl .close{max-width:1160px;margin:0 auto;padding:clamp(56px,10vh,120px) clamp(16px,4vw,48px);}
+.rl .library{background:radial-gradient(120% 90% at 78% 12%,#243318 0%,#141c0e 55%,#0d130a 100%);max-width:none;}
+.rl .library>*{max-width:1160px;margin-left:auto;margin-right:auto;}
+.rl .sec-head{max-width:620px;margin-bottom:40px;}
+.rl .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+.rl .book{display:flex;gap:14px;align-items:stretch;background:rgba(16,9,4,.42);border:1px solid rgba(255,237,215,.1);border-radius:14px;padding:16px;}
+.rl .book-spine{flex:0 0 6px;border-radius:3px;background:linear-gradient(180deg,var(--gold),var(--green));}
+.rl .book-trad{font-family:'Instrument Serif',serif;font-style:italic;font-size:13px;color:var(--gold);}
+.rl .book-title{font-family:'Instrument Serif',serif;font-size:21px;line-height:1.15;margin-top:4px;}
+.rl .book-author{font-size:13px;color:rgba(255,237,215,.6);margin-top:6px;}
 
-.rap .player{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:clamp(14px,3vw,26px);padding:14px clamp(16px,4vw,40px);background:rgba(11,8,4,.86);backdrop-filter:blur(12px);border-top:1px solid rgba(255,237,215,.12);}
-.rap .play{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.rap .tri{width:0;height:0;border-left:14px solid #231a06;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px;}
-.rap .pause{display:flex;gap:4px;}
-.rap .pause i{width:4px;height:16px;background:#231a06;border-radius:1px;display:block;}
-.rap .p-mid{flex:1;min-width:0;}
-.rap .p-title{font-size:13px;font-weight:600;color:rgba(255,237,215,.9);margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.rap .p-title span{color:rgba(255,237,215,.5);font-weight:500;}
-.rap .wave{display:flex;align-items:center;gap:2px;height:24px;overflow:hidden;}
-.rap .wave i{flex:0 0 auto;width:3px;border-radius:2px;background:rgba(255,237,215,.22);}
-.rap .wave i.done{background:rgba(255,215,94,.85);}
-.rap .p-right{flex:0 0 auto;display:flex;align-items:center;gap:14px;}
-.rap .speed{font-size:13px;font-weight:700;color:rgba(255,237,215,.7);}
-.rap .time{font-size:13px;color:rgba(255,237,215,.5);}
-@media(max-width:560px){.rap .p-right .speed{display:none;}}
+.rl .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+@media(max-width:760px){.rl .steps{grid-template-columns:1fr;gap:28px;}}
+.rl .step{border-top:2px solid rgba(255,215,94,.5);padding-top:18px;}
+.rl .step-n{font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:var(--gold);}
+.rl .step-t{font-weight:800;font-stretch:115%;font-size:22px;margin-top:6px;}
+.rl .step-d{font-size:15px;line-height:1.55;color:rgba(255,237,215,.74);margin:10px 0 0;}
+
+.rl .keep{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:center;background:radial-gradient(120% 90% at 20% 10%,#33451f 0%,#1c2714 55%,#121a0e 100%);max-width:none;}
+.rl .keep>*{max-width:560px;}
+@media(max-width:820px){.rl .keep{grid-template-columns:1fr;}}
+.rl .keep-card{background:rgba(16,9,4,.5);border:1px solid rgba(255,237,215,.14);border-radius:18px;padding:22px;box-shadow:0 34px 70px -40px rgba(0,0,0,.85);justify-self:end;width:100%;}
+.rl .kc-count{font-size:14px;color:rgba(255,237,215,.66);margin-bottom:14px;}
+.rl .kc-count b{color:var(--cream);}
+.rl .kc-note{padding:12px 0;border-top:1px solid rgba(255,237,215,.08);}
+.rl .kc-note:first-of-type{border-top:none;}
+.rl .kcn-q{font-family:'Instrument Serif',serif;font-size:16px;line-height:1.4;}
+.rl .kcn-s{font-size:12px;color:rgba(255,237,215,.5);margin-top:3px;}
+
+.rl .close{text-align:center;max-width:none;background:radial-gradient(90% 80% at 50% 16%,#1b2512 0%,#111a0d 55%,#0c130a 100%);}
+.rl .close>*{margin-left:auto;margin-right:auto;}
+.rl .close-h{font-weight:800;font-stretch:125%;letter-spacing:-0.02em;line-height:.95;font-size:clamp(42px,8vw,96px);margin:10px 0 18px;}
+
+.rl .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px clamp(16px,4vw,48px);background:var(--ink);}
+.rl .brand.small{font-size:18px;}
+.rl .foot-fine{font-size:13px;color:rgba(255,237,215,.5);}
 `;
