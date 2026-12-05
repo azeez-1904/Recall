@@ -80,7 +80,7 @@ const AuthenticatedApp = () => {
       <Route path="/welcome" element={<NeoLanding />} />
       <Route path="/new" element={<NeoLanding />} />
       <Route path="/classic" element={<Home />} />
-      <Route path="/design" element={<DesignGuide />} />
+      <Route path="/new-try" element={<DesignGuide />} />
       <Route path="/coach" element={<Navigate to="/library" replace />} />
       <Route path="/book/:bookId" element={<Navigate to="/library" replace />} />
       <Route path="/u/:username" element={<PublicProfile />} />
